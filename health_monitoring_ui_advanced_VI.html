@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Giám Sát Sức Khỏe Thiết Bị - Advanced MVP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: linear-gradient(90deg, rgba(0, 212, 255, 0.15) 0%, rgba(0, 150, 150, 0.15) 100%);
+            border: 2px solid #00d4ff;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+        }
+
+        .header-left h1 {
+            font-size: 24px;
+            color: #00d4ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .status-pill {
+            background: rgba(0, 255, 100, 0.2);
+            border: 1px solid #00ff64;
+            color: #00ff64;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-pill.warning {
+            background: rgba(255, 200, 0, 0.2);
+            border-color: #ffc800;
+            color: #ffc800;
+        }
+
+        .status-pill.critical {
+            background: rgba(255, 100, 100, 0.2);
+            border-color: #ff6464;
+            color: #ff6464;
+        }
+
+        .time-display {
+            background: rgba(0, 212, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 5px;
+            border-left: 3px solid #00d4ff;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .time-display .label {
+            font-size: 10px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .time-display .value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        /* ===== NAVIGATION ===== */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgba(0, 212, 255, 0.2);
+            overflow-x: auto;
+        }
+
+        .nav-tabs button {
+            background: transparent;
+            border: none;
+            color: #888;
+            padding: 12px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .nav-tabs button.active {
+            color: #00d4ff;
+            border-bottom-color: #00d4ff;
+        }
+
+        .nav-tabs button:hover {
+            color: #00d4ff;
+        }
+
+        /* ===== TAB CONTENT ===== */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ===== KPI GRID ===== */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .kpi-card {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.12) 0%, rgba(0, 150, 150, 0.12) 100%);
+            border: 1.5px solid rgba(0, 212, 255, 0.4);
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .kpi-card:hover {
+            border-color: #00d4ff;
+            transform: translateY(-8px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.25);
+        }
+
+        .kpi-card:hover::before {
+            left: 100%;
+        }
+
+        .kpi-card .label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-card .value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+
+        .kpi-card .metric-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 12px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+        }
+
+        .kpi-card .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .kpi-card .metric-label {
+            color: #666;
+        }
+
+        .kpi-card .metric-value {
+            color: #00ff64;
+            font-weight: 600;
+        }
+
+        .kpi-card .metric-value.warning {
+            color: #ffc800;
+        }
+
+        .kpi-card .metric-value.critical {
+            color: #ff6464;
+        }
+
+        /* ===== HEALTH SUMMARY ===== */
+        .health-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .health-item {
+            background: rgba(0, 212, 255, 0.08);
+            border-left: 3px solid #00d4ff;
+            padding: 12px;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .health-item.warning {
+            border-left-color: #ffc800;
+            background: rgba(255, 200, 0, 0.08);
+        }
+
+        .health-item.critical {
+            border-left-color: #ff6464;
+            background: rgba(255, 100, 100, 0.08);
+        }
+
+        /* ===== TABLE ===== */
+        .table-wrapper {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1.5px solid rgba(0, 212, 255, 0.25);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .table-header {
+            background: linear-gradient(90deg, rgba(0, 212, 255, 0.15) 0%, rgba(0, 150, 150, 0.15) 100%);
+            padding: 15px 20px;
+            border-bottom: 1.5px solid rgba(0, 212, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .table-header h3 {
+            color: #00d4ff;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .search-box {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 212, 255, 0.4);
+            padding: 8px 15px;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 13px;
+            min-width: 250px;
+        }
+
+        .search-box::placeholder {
+            color: #555;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: rgba(0, 212, 255, 0.08);
+            padding: 15px;
+            text-align: left;
+            font-size: 12px;
+            color: #00d4ff;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.15);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.08);
+            font-size: 13px;
+        }
+
+        tr:hover {
+            background: rgba(0, 212, 255, 0.08);
+        }
+
+        .device-id {
+            color: #00d4ff;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* ===== METRICS BAR ===== */
+        .metrics-bar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .metric-badge {
+            background: rgba(0, 212, 255, 0.15);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .metric-badge.good {
+            background: rgba(0, 255, 100, 0.15);
+            border-color: rgba(0, 255, 100, 0.3);
+            color: #00ff64;
+        }
+
+        .metric-badge.warning {
+            background: rgba(255, 200, 0, 0.15);
+            border-color: rgba(255, 200, 0, 0.3);
+            color: #ffc800;
+        }
+
+        .metric-badge.critical {
+            background: rgba(255, 100, 100, 0.15);
+            border-color: rgba(255, 100, 100, 0.3);
+            color: #ff6464;
+        }
+
+        /* ===== HEALTH BAR ===== */
+        .health-bar {
+            width: 100px;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            position: relative;
+        }
+
+        .health-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff64 0%, #00d4ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-size: 9px;
+            font-weight: bold;
+            min-width: 20px;
+        }
+
+        .health-bar-fill.warning {
+            background: linear-gradient(90deg, #ffc800 0%, #ff8800 100%);
+        }
+
+        .health-bar-fill.critical {
+            background: linear-gradient(90deg, #ff6464 0%, #ff0000 100%);
+        }
+
+        /* ===== STATUS INDICATOR ===== */
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.online {
+            background: #00ff64;
+            box-shadow: 0 0 8px #00ff64;
+        }
+
+        .status-indicator.offline {
+            background: #ff6464;
+            animation: none;
+        }
+
+        .status-indicator.warning {
+            background: #ffc800;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* ===== CHART ===== */
+        .chart-container {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1.5px solid rgba(0, 212, 255, 0.25);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .chart-title {
+            color: #00d4ff;
+            font-size: 14px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .simple-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            height: 150px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(180deg, #00d4ff 0%, #0099cc 100%);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            min-height: 15px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .chart-bar:hover {
+            filter: brightness(1.2);
+        }
+
+        .chart-bar.warning {
+            background: linear-gradient(180deg, #ffc800 0%, #ff8800 100%);
+        }
+
+        .chart-bar.critical {
+            background: linear-gradient(180deg, #ff6464 0%, #ff0000 100%);
+        }
+
+        /* ===== TIMELINE ===== */
+        .timeline {
+            position: relative;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(0, 212, 255, 0.06);
+            border-left: 4px solid;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .timeline-item:hover {
+            background: rgba(0, 212, 255, 0.12);
+            transform: translateX(5px);
+        }
+
+        .timeline-item.critical {
+            border-left-color: #ff6464;
+        }
+
+        .timeline-item.warning {
+            border-left-color: #ffc800;
+        }
+
+        .timeline-item.info {
+            border-left-color: #00d4ff;
+        }
+
+        .timeline-icon {
+            min-width: 40px;
+            height: 40px;
+            background: rgba(0, 212, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .timeline-item.critical .timeline-icon {
+            background: rgba(255, 100, 100, 0.2);
+        }
+
+        .timeline-item.warning .timeline-icon {
+            background: rgba(255, 200, 0, 0.2);
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-content .title {
+            color: #e0e0e0;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .timeline-content .time {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .timeline-content .description {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .timeline-content .metadata {
+            font-size: 11px;
+            color: #00d4ff;
+            margin-top: 6px;
+            padding: 6px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-small {
+            background: rgba(0, 212, 255, 0.2);
+            border: 1px solid #00d4ff;
+            color: #00d4ff;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-small:hover {
+            background: rgba(0, 212, 255, 0.4);
+            transform: scale(1.05);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .kpi-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header-right {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .header-left h1 {
+                justify-content: center;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .search-box {
+                width: 100%;
+                min-width: unset;
+            }
+
+            .health-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-bar {
+                flex-wrap: wrap;
+            }
+
+            .container {
+                padding-bottom: 80px;
+            }
+        }
+
+        /* ===== MOBILE TAB BAR ===== */
+        .mobile-tab-bar {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.9);
+            border-top: 2px solid rgba(0, 212, 255, 0.3);
+            padding: 8px 0;
+            justify-content: space-around;
+            z-index: 1000;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-tab-bar {
+                display: flex;
+            }
+        }
+
+        .mobile-tab-btn {
+            background: transparent;
+            border: none;
+            color: #666;
+            font-size: 11px;
+            cursor: pointer;
+            flex: 1;
+            padding: 10px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+        }
+
+        .mobile-tab-btn.active {
+            color: #00d4ff;
+        }
+
+        .mobile-tab-btn:hover {
+            color: #00d4ff;
+        }
+
+        .icon {
+            font-size: 20px;
+        }
+
+        /* ===== SECTION TITLE ===== */
+        .section-title {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            margin-top: 20px;
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: #00d4ff;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-left">
+                <h1>🛡️ Hệ Thống Giám Sát Sức Khỏe Thiết Bị Advanced</h1>
+            </div>
+            <div class="header-right">
+                <span class="status-pill">🟢 Hệ thống Khỏe Mạnh</span>
+                <div class="time-display">
+                    <div class="label">Thời gian thực</div>
+                    <div class="value" id="current-time">14:35:22</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NAVIGATION -->
+        <div class="nav-tabs">
+            <button class="nav-btn active" data-tab="dashboard">📊 Dashboard</button>
+            <button class="nav-btn" data-tab="camera">📷 Phân Tích Camera</button>
+            <button class="nav-btn" data-tab="pccc">🚒 Trí Tuệ PCCC</button>
+            <button class="nav-btn" data-tab="uav">🛸 Vận Hành UAV</button>
+            <button class="nav-btn" data-tab="alerts">🔔 Trung Tâm Cảnh Báo</button>
+            <button class="nav-btn" data-tab="predictive">🔮 AI Dự Báo</button>
+        </div>
+
+        <!-- TAB 1: DASHBOARD -->
+        <div id="dashboard" class="tab-content active">
+            <div class="section-title">Tổng Quan Hệ Thống</div>
+            
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="label">📷 Đội Camera</div>
+                    <div class="value">287/300</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Online:</span>
+                        <span class="metric-value">95.7%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Chất lượng Tb:</span>
+                        <span class="metric-value">92%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Offline:</span>
+                        <span class="metric-value critical">13</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Vấn đề dự báo:</span>
+                        <span class="metric-value warning">3</span>
+                    </div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="label">🚒 Hệ Thống PCCC</div>
+                    <div class="value">498/500</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Cảm biến OK:</span>
+                        <span class="metric-value">99.6%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Sức khỏe Pin:</span>
+                        <span class="metric-value warning">68%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Tuân thủ:</span>
+                        <span class="metric-value">NĐ 136 ✓</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Báo giả (30 ngày):</span>
+                        <span class="metric-value good">0.8%</span>
+                    </div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="label">🛸 Đội UAV</div>
+                    <div class="value">9/10</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Giờ bay (Tháng):</span>
+                        <span class="metric-value">2,847h</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Chu kỳ Pin:</span>
+                        <span class="metric-value">1,234</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">ROI (Năm):</span>
+                        <span class="metric-value good">+89%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Bảo trì Cần:</span>
+                        <span class="metric-value">2 đơn vị</span>
+                    </div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="label">🔔 Trí Tuệ Cảnh Báo</div>
+                    <div class="value">23</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Nghiêm trọng:</span>
+                        <span class="metric-value critical">2</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Cảnh báo:</span>
+                        <span class="metric-value warning">5</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Phản ứng Tb:</span>
+                        <span class="metric-value">8 phút</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Đã Giải Quyết (24h):</span>
+                        <span class="metric-value good">18</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">Tóm Tắt Các Chỉ Số Sức Khỏe</div>
+            <div class="health-summary">
+                <div class="health-item">
+                    <strong>Chất Lượng Stream:</strong> Trung bình 30fps, 4Mbps • Tốt
+                </div>
+                <div class="health-item">
+                    <strong>Hiệu Suất Mạng:</strong> Độ trễ 48ms • Mất gói 0.3%
+                </div>
+                <div class="health-item warning">
+                    <strong>Sức Khỏe Pin:</strong> FACP: 68% • Lên lịch thay thế trong 2 tuần
+                </div>
+                <div class="health-item">
+                    <strong>Phát Hiện Cháy:</strong> Xác nhận đa modal kích hoạt • Báo giả <1%
+                </div>
+                <div class="health-item">
+                    <strong>Sử Dụng Đội UAV:</strong> 285h trung bình mỗi drone • Chu kỳ sống khỏe mạnh
+                </div>
+                <div class="health-item critical">
+                    <strong>Cảnh Báo Nghiêm Trọng:</strong> CAM-05 Offline >30 phút • Kỹ thuật viên đã được gửi
+                </div>
+            </div>
+
+            <div class="section-title">Uptime Hệ Thống (30 Ngày Qua)</div>
+            <div class="chart-container">
+                <div class="chart-title">📊 Xu Hướng Khả Dụng Hàng Ngày</div>
+                <div class="simple-chart">
+                    <div class="chart-bar" style="height: 98%;"></div>
+                    <div class="chart-bar" style="height: 95%;"></div>
+                    <div class="chart-bar" style="height: 92%;"></div>
+                    <div class="chart-bar warning" style="height: 85%;"></div>
+                    <div class="chart-bar" style="height: 96%;"></div>
+                    <div class="chart-bar" style="height: 99%;"></div>
+                    <div class="chart-bar" style="height: 97%;"></div>
+                    <div class="chart-bar" style="height: 94%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: CAMERA ANALYTICS -->
+        <div id="camera" class="tab-content">
+            <div class="section-title">Phân Tích Hiệu Suất Camera</div>
+            
+            <div class="table-wrapper">
+                <div class="table-header">
+                    <h3>Các Chỉ Số Camera Nâng Cao (300 thiết bị)</h3>
+                    <input type="text" class="search-box" placeholder="Tìm Camera ID hoặc vị trí...">
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Camera ID</th>
+                            <th>Vị Trí</th>
+                            <th>Trạng Thái</th>
+                            <th>Stream</th>
+                            <th>Chất Lượng Hình Ảnh</th>
+                            <th>Mạng</th>
+                            <th>Phần Cứng</th>
+                            <th>Sức Khỏe</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="device-id">CAM-01-LOB</span></td>
+                            <td>1F Sảnh</td>
+                            <td><span class="status-indicator online"></span>Online</td>
+                            <td><span class="metric-badge good">30fps</span> <span class="metric-badge good">1080p</span></td>
+                            <td><span class="metric-badge good">Focus: 95%</span> <span class="metric-badge good">Sáng: OK</span></td>
+                            <td><span class="metric-badge good">45ms</span> <span class="metric-badge good">0.2%</span></td>
+                            <td><span class="metric-badge good">CPU:28%</span> <span class="metric-badge good">Temp:52°C</span></td>
+                            <td><div class="health-bar"><div class="health-bar-fill" style="width: 95%;">95%</div></div></td>
+                        </tr>
+                        <tr>
+                            <td><span class="device-id">CAM-03-STR</span></td>
+                            <td>2F Cầu Thang</td>
+                            <td><span class="status-indicator warning"></span>Cảnh Báo</td>
+                            <td><span class="metric-badge warning">25fps</span> <span class="metric-badge warning">720p</span></td>
+                            <td><span class="metric-badge warning">Focus: 72%</span> <span class="metric-badge warning">Lệch!</span></td>
+                            <td><span class="metric-badge warning">128ms</span> <span class="metric-badge warning">2.1%</span></td>
+                            <td><span class="metric-badge warning">CPU:76%</span> <span class="metric-badge warning">68°C</span></td>
+                            <td><div class="health-bar"><div class="health-bar-fill warning" style="width: 72%;">72%</div></div></td>
+                        </tr>
+                        <tr>
+                            <td><span class="device-id">CAM-05-RTH</span></td>
+                            <td>Mái Nhà Chu Vi</td>
+                            <td><span class="status-indicator offline"></span>Offline</td>
+                            <td><span class="metric-badge critical">N/A</span></td>
+                            <td><span class="metric-badge critical">N/A</span></td>
+                            <td><span class="metric-badge critical">Timeout</span></td>
+                            <td><span class="metric-badge critical">Không có Dữ liệu</span></td>
+                            <td><div class="health-bar"><div class="health-bar-fill critical" style="width: 0%;">0%</div></div></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-title">Các Chỉ Số Nâng Cao</div>
+            <div class="health-summary">
+                <div class="health-item">
+                    <strong>Lệch Chất Lượng Hình Ảnh:</strong> Phát hiện CAM-03 giảm 23% • Lên lịch bảo trì
+                </div>
+                <div class="health-item warning">
+                    <strong>Suy Giảm Focus:</strong> 5 camera có focus <75% • Khuyến nghị lau ống kính
+                </div>
+                <div class="health-item">
+                    <strong>Phân Tích Nhiệt:</strong> Tất cả camera ở phạm vi nhiệt độ bình thường • Không có vấn đề
+                </div>
+                <div class="health-item">
+                    <strong>Cảnh Báo Dự Báo:</strong> CAM-12 đĩa sẽ đầy trong 6 ngày • Dọn dẹp tự động được lên lịch
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: PCCC INTELLIGENCE -->
+        <div id="pccc" class="tab-content">
+            <div class="section-title">Sức Khỏe Hệ Thống PCCC</div>
+            
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="label">⚡ Trạng Thái FACP</div>
+                    <div class="value">Online</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Điện AC:</span>
+                        <span class="metric-value">220V • OK</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Loop 1-8:</span>
+                        <span class="metric-value good">Tất Cả Bình Thường</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Firmware:</span>
+                        <span class="metric-value">v5.2.1 (Mới Nhất)</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Uptime:</span>
+                        <span class="metric-value">367 ngày</span>
+                    </div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="label">🔋 Trạng Thái Pin</div>
+                    <div class="value">68%</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Dung Lượng:</span>
+                        <span class="metric-value warning">3400mAh / 5000mAh</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Tuổi:</span>
+                        <span class="metric-value">2.5 năm</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Thời Gian Sao Lưu:</span>
+                        <span class="metric-value">18h (vs 24h định mức)</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Thay Thế Tiếp Theo:</span>
+                        <span class="metric-value critical">Trong 2 tuần</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="label">🔍 Sức Khỏe Cảm Biến</div>
+                    <div class="value">498/500</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Đầu Báo Khói:</span>
+                        <span class="metric-value">245/250 • OK</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Đầu Báo Nhiệt:</span>
+                        <span class="metric-value">180/180 • OK</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Đầu Báo Lửa:</span>
+                        <span class="metric-value">73/70 • OK</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Suy Giảm:</span>
+                        <span class="metric-value warning">2 đơn vị</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="label">📋 Trạng Thái Tuân Thủ</div>
+                    <div class="value">✓ NĐ 136</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Báo Cáo C07 Cuối:</span>
+                        <span class="metric-value">2025-01-10</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Test Bắt Buộc Tiếp:</span>
+                        <span class="metric-value">2025-02-15</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Báo Giả (30 ngày):</span>
+                        <span class="metric-value good">0.8%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Điểm Tuân Thủ:</span>
+                        <span class="metric-value good">98%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">Chi Tiết Cảm Biến Theo Zone</div>
+            <div class="table-wrapper">
+                <div class="table-header">
+                    <h3>Phân Tích Zone (256 zones tổng cộng)</h3>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Zone ID</th>
+                            <th>Loại</th>
+                            <th>Khói</th>
+                            <th>Nhiệt</th>
+                            <th>Lửa</th>
+                            <th>Trạng Thái</th>
+                            <th>Thời Phản Ứng</th>
+                            <th>Test Cuối</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="device-id">Z-001-LOB</span></td>
+                            <td>Sảnh</td>
+                            <td><span class="metric-badge good">2/2</span></td>
+                            <td><span class="metric-badge good">1/1</span></td>
+                            <td><span class="metric-badge good">1/1</span></td>
+                            <td><span class="status-indicator online"></span>OK</td>
+                            <td><span class="metric-badge good">28ms</span></td>
+                            <td>2 ngày trước</td>
+                        </tr>
+                        <tr>
+                            <td><span class="device-id">Z-008-STG</span></td>
+                            <td>Kho Hàng</td>
+                            <td><span class="metric-badge warning">4/5</span></td>
+                            <td><span class="metric-badge warning">2/2</span></td>
+                            <td><span class="metric-badge warning">1/1</span></td>
+                            <td><span class="status-indicator warning"></span>Suy Giảm</td>
+                            <td><span class="metric-badge warning">45ms</span></td>
+                            <td>30 ngày trước</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 4: UAV FLEET OPS -->
+        <div id="uav" class="tab-content">
+            <div class="section-title">Vận Hành Đội UAV</div>
+            
+            <div class="table-wrapper">
+                <div class="table-header">
+                    <h3>Phân Tích Đội - 10 Drone</h3>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Drone ID</th>
+                            <th>Pin</th>
+                            <th>Giờ Bay</th>
+                            <th>Chu Kỳ</th>
+                            <th>Sức Khỏe Motor</th>
+                            <th>Bay Cuối</th>
+                            <th>Trạng Thái</th>
+                            <th>Bảo Trì</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="device-id">DRONE-01</span></td>
+                            <td><div class="health-bar"><div class="health-bar-fill" style="width: 85%;">85%</div></div></td>
+                            <td>287h</td>
+                            <td>312 chu kỳ</td>
+                            <td><span class="metric-badge good">Bình Thường</span></td>
+                            <td>45 phút trước • Bay 50 phút</td>
+                            <td><span class="status-indicator online"></span>Sẵn Sàng</td>
+                            <td>2025-02-15</td>
+                        </tr>
+                        <tr>
+                            <td><span class="device-id">DRONE-02</span></td>
+                            <td><div class="health-bar"><div class="health-bar-fill" style="width: 65%;">65%</div></div></td>
+                            <td>312h</td>
+                            <td>334 chu kỳ</td>
+                            <td><span class="metric-badge warning">Quan Sát</span></td>
+                            <td>2h trước • Bay 55 phút</td>
+                            <td><span class="status-indicator warning"></span>Sạc</td>
+                            <td>2025-02-10</td>
+                        </tr>
+                        <tr>
+                            <td><span class="device-id">DRONE-03</span></td>
+                            <td><div class="health-bar"><div class="health-bar-fill" style="width: 92%;">92%</div></div></td>
+                            <td>256h</td>
+                            <td>298 chu kỳ</td>
+                            <td><span class="metric-badge good">Xuất Sắc</span></td>
+                            <td>15 phút trước • Bay 52 phút</td>
+                            <td><span class="status-indicator online"></span>Bay</td>
+                            <td>2025-03-01</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 5: ALERT CENTER -->
+        <div id="alerts" class="tab-content">
+            <div class="section-title">Quản Lý Cảnh Báo & Theo Dõi Sự Cố</div>
+            
+            <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                <div class="kpi-card">
+                    <div class="label">🔴 Nghiêm Trọng</div>
+                    <div class="value">2</div>
+                    <div class="metric-row">
+                        <span class="metric-label">SLA Phản Ứng:</span>
+                        <span class="metric-value critical">>1h</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="label">🟡 Cảnh Báo</div>
+                    <div class="value">5</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Phản Ứng Tb:</span>
+                        <span class="metric-value">12 phút</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="label">🟢 Đã Giải Quyết (24h)</div>
+                    <div class="value">18</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Thời Gian Tb:</span>
+                        <span class="metric-value good">8 phút</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="label">📊 Xu Hướng</div>
+                    <div class="value">+15%</div>
+                    <div class="metric-row">
+                        <span class="metric-label">vs Tuần Trước</span>
+                        <span class="metric-value warning">↑ Quan Sát</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">Sự Cố Gần Đây</div>
+            <div class="timeline">
+                <div class="timeline-item critical">
+                    <div class="timeline-icon">🔴</div>
+                    <div class="timeline-content">
+                        <div class="title">NGHIÊM TRỌNG: Camera Offline (CAM-05) - >30 phút</div>
+                        <div class="time">09:15 ngày 2025-01-15</div>
+                        <div class="description">Mất kết nối mạng. Kỹ thuật viên đã được gửi đến RTH-05. Nguyên nhân gốc: Lỗi cổng Poe trên SW-02</div>
+                        <div class="metadata">SLA: 60phút | Escalated tới Quản Lý | Gán Cho: John Smith</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item warning">
+                    <div class="timeline-icon">🟡</div>
+                    <div class="timeline-content">
+                        <div class="title">CẢNH BÁO: Pin PCCC Thấp (FACP-01) - 45% Dung Lượng</div>
+                        <div class="time">08:45 ngày 2025-01-15</div>
+                        <div class="description">Dung lượng pin suy giảm. Dự báo cần thay trong 14 ngày. Lên lịch bảo trì</div>
+                        <div class="metadata">Lên Lịch: 2025-01-25 | Linh Kiện: Đã Đặt | Chi Phí Dự Kiến: $450</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item info">
+                    <div class="timeline-icon">ℹ️</div>
+                    <div class="timeline-content">
+                        <div class="title">THÔNG TIN: Cảnh Báo Dự Báo - CAM-12 Lưu Trữ Đầy (80% Dung Lượng)</div>
+                        <div class="time">08:00 ngày 2025-01-15</div>
+                        <div class="description">Dự báo đĩa sẽ đầy trong 6 ngày. Dọn dẹp tự động được lên lịch cho ngày mai 2am</div>
+                        <div class="metadata">Ảnh Hưởng: Thời gian giữ video sẽ giảm | Hành Động: Xóa tự động dữ liệu cũ</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 6: PREDICTIVE AI -->
+        <div id="predictive" class="tab-content">
+            <div class="section-title">Phân Tích Dự Báo AI Được Trao Quyền</div>
+            
+            <div class="health-summary">
+                <div class="health-item">
+                    <strong>🎯 Phát Hiện Anomaly:</strong> 3 thiết bị hiển thị mẫu bất thường • Độ tin cậy 94%
+                </div>
+                <div class="health-item warning">
+                    <strong>⚠️ Dự báo Hỏng Hóc:</strong> CAM-03 có thể sẽ offline trong 5 ngày • Khuyến nghị thay thế chủ động
+                </div>
+                <div class="health-item">
+                    <strong>📈 Phân Tích Xu Hướng:</strong> Tỷ lệ báo giả giảm 8% hàng tháng • Tốt!
+                </div>
+                <div class="health-item warning">
+                    <strong>🔮 Pin UAV:</strong> Pin DRONE-02 suy giảm nhanh hơn bình thường • Sức khỏe 78% (nên 88%)
+                </div>
+                <div class="health-item">
+                    <strong>🧠 Độ Chính Xác Mô Hình ML:</strong> Độ chính xác 96.2% trong phát hiện cháy • Dương tính giả 0.3%
+                </div>
+                <div class="health-item critical">
+                    <strong>⛔ Con Đường Nghiêm Trọng:</strong> CAM-05 offline + CAM-03 suy giảm = Khoảng trống coverage zone 2F
+                </div>
+            </div>
+
+            <div class="section-title">Lịch Bảo Trì Dự báo</div>
+            <div class="table-wrapper">
+                <div class="table-header">
+                    <h3>Các Hành Động Phòng Ngừa Được Khuyến Nghị (30 Ngày Tiếp Theo)</h3>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ngày</th>
+                            <th>Hành Động</th>
+                            <th>Thiết Bị</th>
+                            <th>Ưu Tiên</th>
+                            <th>Chi Phí Dự Kiến</th>
+                            <th>Tác Động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2025-01-20</td>
+                            <td>Lau Ống Kính + Hiệu Chuẩn Focus</td>
+                            <td>CAM-03</td>
+                            <td><span class="metric-badge warning">Cao</span></td>
+                            <td>$120</td>
+                            <td>Khôi Phục Chất Lượng 95%</td>
+                        </tr>
+                        <tr>
+                            <td>2025-01-25</td>
+                            <td>Thay Thế Pin</td>
+                            <td>FACP-01</td>
+                            <td><span class="metric-badge warning">Cao</span></td>
+                            <td>$450</td>
+                            <td>Khôi Phục Dung Lượng Sao Lưu 24h</td>
+                        </tr>
+                        <tr>
+                            <td>2025-02-05</td>
+                            <td>Kiểm Tra Motor</td>
+                            <td>DRONE-02</td>
+                            <td><span class="metric-badge good">Trung Bình</span></td>
+                            <td>$280</td>
+                            <td>Ngăn Chặn Hỏng Hóc Motor ở Q2</td>
+                        </tr>
+                        <tr>
+                            <td>2025-02-15</td>
+                            <td>Test Tuân Thủ C07</td>
+                            <td>Hệ Thống PCCC</td>
+                            <td><span class="metric-badge good">Trung Bình</span></td>
+                            <td>$350</td>
+                            <td>Duy Trì Tuân Thủ NĐ 136</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MOBILE TAB BAR -->
+    <div class="mobile-tab-bar">
+        <button class="mobile-tab-btn active" data-tab="dashboard">
+            <span class="icon">📊</span>
+        </button>
+        <button class="mobile-tab-btn" data-tab="camera">
+            <span class="icon">📷</span>
+        </button>
+        <button class="mobile-tab-btn" data-tab="pccc">
+            <span class="icon">🚒</span>
+        </button>
+        <button class="mobile-tab-btn" data-tab="uav">
+            <span class="icon">🛸</span>
+        </button>
+        <button class="mobile-tab-btn" data-tab="alerts">
+            <span class="icon">🔔</span>
+        </button>
+        <button class="mobile-tab-btn" data-tab="predictive">
+            <span class="icon">🔮</span>
+        </button>
+    </div>
+
+    <script>
+        // Update time
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = 
+                now.toLocaleTimeString('vi-VN', {hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit'});
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Tab switching
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabName = btn.getAttribute('data-tab');
+                switchTab(tabName);
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabName = btn.getAttribute('data-tab');
+                switchTab(tabName);
+                document.querySelectorAll('.mobile-tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add('active');
+            });
+        });
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+        }
+    </script>
+</body>
+</html>
