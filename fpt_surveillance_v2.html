@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FPT Telecom · NSP Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* FPT Brand */
+  --fpt-orange: #F15A24;
+  --fpt-navy: #0D1B2E;
+  --fpt-orange-dim: rgba(241,90,36,.15);
+  --fpt-orange-glow: rgba(241,90,36,.3);
+  --fpt-orange-mid: rgba(241,90,36,.6);
+
+  /* Backgrounds */
+  --bg-void: #050C18;
+  --bg-base: #080F1C;
+  --bg-panel: #0A1628;
+  --bg-card: #0F1E35;
+  --bg-card-hover: #142440;
+  --bg-glass: rgba(15,30,53,.7);
+
+  /* Borders */
+  --border: rgba(30,58,95,.6);
+  --border-bright: rgba(49,87,135,.8);
+  --border-orange: rgba(241,90,36,.4);
+
+  /* Text */
+  --tx-1: #EEF2F8;
+  --tx-2: #7FA3C8;
+  --tx-3: #3D5A7A;
+  --tx-4: #1E3A5F;
+
+  /* Status */
+  --green: #10D97E;
+  --green-dim: rgba(16,217,126,.12);
+  --yellow: #F5A623;
+  --yellow-dim: rgba(245,166,35,.12);
+  --red: #F04558;
+  --red-dim: rgba(240,69,88,.12);
+  --blue: #3D8EF5;
+  --blue-dim: rgba(61,142,245,.12);
+  --cyan: #00D4E8;
+  --cyan-dim: rgba(0,212,232,.1);
+
+  /* Layout */
+  --topbar-h: 52px;
+  --sidebar-w: 210px;
+  --radius: 10px;
+  --radius-sm: 7px;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg-void);
+  color: var(--tx-1);
+  font-size: 13px;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 99px; }
+
+/* ═══════════════════════════════
+   TOPBAR
+═══════════════════════════════ */
+#topbar {
+  height: var(--topbar-h);
+  flex-shrink: 0;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 0;
+  position: relative;
+  z-index: 50;
+}
+
+/* subtle scanline shimmer at top */
+#topbar::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--fpt-orange), transparent);
+  opacity: .5;
+}
+
+.logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding-right: 20px;
+}
+.logo-mark {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  background: var(--fpt-orange);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 13px; color: #fff;
+  letter-spacing: .5px;
+  box-shadow: 0 0 16px var(--fpt-orange-glow);
+}
+.logo-text { line-height: 1.2; }
+.logo-brand { font-size: 13px; font-weight: 800; color: var(--tx-1); letter-spacing: .3px; }
+.logo-sub { font-size: 9.5px; font-weight: 500; color: var(--tx-3); text-transform: uppercase; letter-spacing: 1px; }
+
+.tb-sep { width: 1px; height: 26px; background: var(--border); flex-shrink: 0; }
+
+.tb-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--tx-3);
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+.tb-center i { font-size: 14px; color: var(--fpt-orange); }
+
+.tb-right { display: flex; align-items: center; gap: 12px; padding-left: 20px; }
+
+.live-chip {
+  display: flex; align-items: center; gap: 5px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: var(--green-dim);
+  border: 1px solid rgba(16,217,126,.25);
+  font-size: 10px; font-weight: 700; color: var(--green);
+  letter-spacing: .5px;
+}
+.live-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green);
+  animation: blink 1.4s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.tb-clock {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--tx-3); letter-spacing: .5px;
+}
+
+.tb-icon-btn {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  color: var(--tx-3);
+  font-size: 15px;
+  transition: .15s;
+  position: relative;
+}
+.tb-icon-btn:hover { background: var(--bg-card); color: var(--tx-2); border-color: var(--border-bright); }
+
+.notif-dot {
+  position: absolute; top: -2px; right: -2px;
+  width: 12px; height: 12px;
+  border-radius: 50%; background: var(--red);
+  font-size: 7px; font-weight: 700; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--bg-panel);
+}
+
+.tb-avatar-wrap {
+  display: flex; align-items: center; gap: 7px;
+  padding: 3px 10px 3px 3px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: .15s;
+}
+.tb-avatar-wrap:hover { border-color: var(--border-bright); }
+.tb-avatar {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--fpt-orange-dim);
+  border: 1.5px solid var(--fpt-orange);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; color: var(--fpt-orange);
+}
+.tb-uname { font-size: 11px; font-weight: 600; color: var(--tx-2); }
+
+/* ═══════════════════════════════
+   LAYOUT SHELL
+═══════════════════════════════ */
+#shell { display: flex; flex: 1; overflow: hidden; }
+
+/* ═══════════════════════════════
+   SIDEBAR
+═══════════════════════════════ */
+#sidebar {
+  width: var(--sidebar-w);
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.nav-group-label {
+  padding: 18px 14px 5px;
+  font-size: 9px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--tx-4);
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8.5px 14px;
+  cursor: pointer;
+  color: var(--tx-3);
+  font-size: 12px; font-weight: 500;
+  border-left: 2px solid transparent;
+  transition: all .15s;
+  position: relative;
+}
+.nav-item i { font-size: 15px; flex-shrink: 0; transition: .15s; }
+.nav-item:hover { color: var(--tx-2); background: rgba(15,30,53,.5); border-left-color: var(--border-bright); }
+.nav-item:hover i { color: var(--fpt-orange); }
+.nav-item.active { color: var(--fpt-orange); border-left-color: var(--fpt-orange); background: var(--fpt-orange-dim); }
+.nav-item.active i { color: var(--fpt-orange); }
+
+.nav-item .badge {
+  margin-left: auto;
+  font-size: 9.5px; font-weight: 700;
+  padding: 1px 6px; border-radius: 99px;
+}
+.badge-red { background: rgba(240,69,88,.15); color: #FF8096; border: 1px solid rgba(240,69,88,.3); }
+.badge-dim { background: var(--bg-card); color: var(--tx-3); border: 1px solid var(--border); }
+.badge-orange { background: var(--fpt-orange-dim); color: var(--fpt-orange); border: 1px solid var(--border-orange); }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+}
+.sf-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--tx-4); margin-bottom: 10px; }
+.sf-row { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; }
+.sf-name { font-size: 9.5px; color: var(--tx-3); width: 52px; flex-shrink: 0; }
+.sf-bar { flex: 1; height: 3px; background: var(--tx-4); border-radius: 99px; overflow: hidden; }
+.sf-fill { height: 100%; border-radius: 99px; }
+.sf-val { font-size: 9px; font-family: 'JetBrains Mono', monospace; color: var(--tx-3); width: 26px; text-align: right; }
+
+/* ═══════════════════════════════
+   MAIN
+═══════════════════════════════ */
+#main { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.view { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+.view.active { display: flex; }
+.view-body { flex: 1; overflow-y: auto; padding: 16px 18px; }
+
+/* ═══════════════════════════════
+   PAGE HEADER
+═══════════════════════════════ */
+.ph {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.ph-left { display: flex; align-items: center; gap: 12px; }
+.ph-icon {
+  width: 38px; height: 38px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.phi-orange { background: var(--fpt-orange-dim); color: var(--fpt-orange); border: 1px solid var(--border-orange); }
+.phi-red { background: var(--red-dim); color: #FF8096; border: 1px solid rgba(240,69,88,.3); }
+.phi-blue { background: var(--blue-dim); color: #7DB8FF; border: 1px solid rgba(61,142,245,.3); }
+.phi-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(16,217,126,.3); }
+.phi-cyan { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(0,212,232,.25); }
+.ph-title { font-size: 16px; font-weight: 800; color: var(--tx-1); }
+.ph-sub { font-size: 10.5px; color: var(--tx-3); margin-top: 1px; font-weight: 400; }
+.ph-right { display: flex; gap: 8px; }
+
+/* ═══════════════════════════════
+   BUTTONS
+═══════════════════════════════ */
+.btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 13px;
+  border-radius: var(--radius-sm);
+  font-size: 11px; font-weight: 700;
+  cursor: pointer; border: none;
+  font-family: inherit;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--fpt-orange); color: #fff; }
+.btn-primary:hover { background: #D94E1D; box-shadow: 0 0 16px var(--fpt-orange-glow); }
+.btn-ghost { background: transparent; color: var(--tx-3); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--bg-card); color: var(--tx-2); border-color: var(--border-bright); }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-danger:hover { background: #D93848; }
+.btn-sm { padding: 4px 10px; font-size: 10px; }
+
+/* ═══════════════════════════════
+   ALERT BANNER
+═══════════════════════════════ */
+.alert-banner {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 14px;
+  border-radius: var(--radius);
+  margin-bottom: 14px;
+  animation: slideIn .3s ease;
+}
+.ab-danger { background: rgba(240,69,88,.08); border: 1px solid rgba(240,69,88,.3); }
+.alert-banner i { font-size: 17px; flex-shrink: 0; }
+.ab-danger i { color: var(--red); }
+.ab-text { flex: 1; font-size: 11px; color: rgba(240,69,88,.9); line-height: 1.4; }
+.ab-text strong { color: var(--red); font-weight: 700; }
+.ab-cta {
+  font-size: 10px; font-weight: 700;
+  background: rgba(240,69,88,.2);
+  color: #FF8096;
+  border: 1px solid rgba(240,69,88,.4);
+  padding: 4px 10px; border-radius: 6px;
+  cursor: pointer; white-space: nowrap; transition: .15s;
+}
+.ab-cta:hover { background: rgba(240,69,88,.3); }
+
+@keyframes slideIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ═══════════════════════════════
+   KPI GRID
+═══════════════════════════════ */
+.kpi-grid { display: grid; gap: 10px; margin-bottom: 14px; }
+.kpi-4 { grid-template-columns: repeat(4, 1fr); }
+.kpi-5 { grid-template-columns: repeat(5, 1fr); }
+.kpi-3 { grid-template-columns: repeat(3, 1fr); }
+
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 13px 15px;
+  position: relative;
+  overflow: hidden;
+  transition: transform .15s, border-color .15s;
+}
+.kpi-card:hover { transform: translateY(-1px); border-color: var(--border-bright); }
+
+/* top accent stripe */
+.kpi-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+}
+.kc-orange::before { background: linear-gradient(90deg, var(--fpt-orange), rgba(241,90,36,.3)); }
+.kc-green::before { background: linear-gradient(90deg, var(--green), rgba(16,217,126,.2)); }
+.kc-red::before { background: linear-gradient(90deg, var(--red), rgba(240,69,88,.2)); }
+.kc-blue::before { background: linear-gradient(90deg, var(--blue), rgba(61,142,245,.2)); }
+.kc-yellow::before { background: linear-gradient(90deg, var(--yellow), rgba(245,166,35,.2)); }
+.kc-cyan::before { background: linear-gradient(90deg, var(--cyan), rgba(0,212,232,.2)); }
+
+/* glow circle decoration */
+.kpi-card::after {
+  content: ''; position: absolute;
+  bottom: -20px; right: -20px;
+  width: 70px; height: 70px;
+  border-radius: 50%;
+  pointer-events: none; opacity: .06;
+}
+.kc-orange::after { background: var(--fpt-orange); }
+.kc-green::after { background: var(--green); }
+.kc-red::after { background: var(--red); }
+.kc-blue::after { background: var(--blue); }
+.kc-yellow::after { background: var(--yellow); }
+.kc-cyan::after { background: var(--cyan); }
+
+.kpi-label {
+  font-size: 9.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .8px;
+  color: var(--tx-3); margin-bottom: 6px;
+}
+.kpi-val { font-size: 24px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+.kc-orange .kpi-val { color: var(--fpt-orange); }
+.kc-green .kpi-val { color: var(--green); }
+.kc-red .kpi-val { color: var(--red); }
+.kc-blue .kpi-val { color: var(--blue); }
+.kc-yellow .kpi-val { color: var(--yellow); }
+.kc-cyan .kpi-val { color: var(--cyan); }
+.kpi-sub { font-size: 10px; color: var(--tx-3); }
+.kpi-up { color: var(--green); }
+.kpi-down { color: var(--red); }
+
+/* ═══════════════════════════════
+   PANEL
+═══════════════════════════════ */
+.panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.panel-hd {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.panel-title {
+  font-size: 12px; font-weight: 700; color: var(--tx-1);
+  display: flex; align-items: center; gap: 7px;
+}
+.panel-title i { font-size: 14px; color: var(--fpt-orange); }
+
+/* ═══════════════════════════════
+   GRID LAYOUTS
+═══════════════════════════════ */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.mb12 { margin-bottom: 12px; }
+
+/* ═══════════════════════════════
+   TABLE
+═══════════════════════════════ */
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th {
+  font-size: 9.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .6px;
+  color: var(--tx-3); padding: 7px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  background: rgba(8,15,28,.4);
+}
+.tbl td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(30,58,95,.3);
+  font-size: 11.5px; color: var(--tx-2);
+}
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tr:hover td { background: var(--bg-card-hover); }
+.tbl-id { font-weight: 700; color: var(--tx-1); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+
+/* ═══════════════════════════════
+   BADGES / STATUS
+═══════════════════════════════ */
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 99px;
+  font-size: 10px; font-weight: 700;
+}
+.chip-dot { width: 5px; height: 5px; border-radius: 50%; }
+.ch-online { background: var(--green-dim); color: #4DFFA8; border: 1px solid rgba(16,217,126,.3); }
+.ch-online .chip-dot { background: var(--green); }
+.ch-offline { background: var(--red-dim); color: #FF8096; border: 1px solid rgba(240,69,88,.3); }
+.ch-offline .chip-dot { background: var(--red); animation: blink .8s infinite; }
+.ch-warn { background: var(--yellow-dim); color: #FFD080; border: 1px solid rgba(245,166,35,.3); }
+.ch-warn .chip-dot { background: var(--yellow); animation: blink 1s infinite; }
+.ch-crit { background: rgba(240,69,88,.2); color: #FFB3BF; border: 1px solid rgba(240,69,88,.5); }
+.ch-info { background: var(--blue-dim); color: #A0C4FF; border: 1px solid rgba(61,142,245,.3); }
+.ch-maint { background: rgba(120,130,150,.1); color: #8A9AB8; border: 1px solid rgba(120,130,150,.2); }
+.ch-charging { background: var(--green-dim); color: #4DFFA8; border: 1px solid rgba(16,217,126,.3); }
+.ch-patrol { background: var(--blue-dim); color: #A0C4FF; border: 1px solid rgba(61,142,245,.3); }
+.ch-emer { background: var(--red-dim); color: #FF8096; border: 1px solid rgba(240,69,88,.3); animation: blink .6s infinite; }
+
+/* ═══════════════════════════════
+   HEALTH BAR
+═══════════════════════════════ */
+.hbar { height: 4px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 3px; }
+.hbar-fill { height: 100%; border-radius: 99px; transition: width .4s; }
+.hf-green { background: linear-gradient(90deg, var(--green), #4DFFA8); }
+.hf-orange { background: linear-gradient(90deg, var(--fpt-orange), #FF9060); }
+.hf-yellow { background: linear-gradient(90deg, var(--yellow), #FFD080); }
+.hf-red { background: linear-gradient(90deg, var(--red), #FF8096); }
+.hf-blue { background: linear-gradient(90deg, var(--blue), #7DB8FF); }
+.hf-cyan { background: linear-gradient(90deg, var(--cyan), #60EEFF); }
+
+/* ═══════════════════════════════
+   FILTER BAR
+═══════════════════════════════ */
+.filter-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.filter-input, .filter-select {
+  background: var(--bg-card); border: 1px solid var(--border);
+  color: var(--tx-2); padding: 5px 10px; border-radius: 7px;
+  font-size: 11px; font-family: inherit;
+  transition: .15s;
+}
+.filter-input:focus, .filter-select:focus { outline: none; border-color: var(--border-bright); }
+.filter-input { width: 185px; }
+.filter-input::placeholder { color: var(--tx-4); }
+.ftab {
+  padding: 5px 12px; border-radius: 7px;
+  font-size: 10.5px; font-weight: 700;
+  cursor: pointer; border: 1px solid var(--border);
+  background: transparent; color: var(--tx-3);
+  font-family: inherit; transition: .15s;
+}
+.ftab:hover, .ftab.active { background: var(--fpt-orange-dim); color: var(--fpt-orange); border-color: var(--border-orange); }
+
+/* ═══════════════════════════════
+   MAP WIDGET
+═══════════════════════════════ */
+.map-widget {
+  background: var(--bg-panel);
+  border-radius: var(--radius);
+  overflow: hidden;
+  position: relative;
+}
+.map-body {
+  height: 215px;
+  background: radial-gradient(ellipse at 60% 40%, rgba(30,58,95,.4) 0%, rgba(5,12,24,.9) 70%);
+  position: relative; overflow: hidden;
+}
+.map-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(30,58,95,.25) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30,58,95,.25) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.map-pin { position: absolute; transform: translate(-50%,-50%); cursor: pointer; }
+.mp-ring {
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid; position: relative;
+}
+.mp-pulse {
+  position: absolute; inset: -5px; border-radius: 50%;
+  border: 1px solid; opacity: .3;
+  animation: mpulse 2.2s ease-out infinite;
+}
+@keyframes mpulse { 0%{transform:scale(1);opacity:.3} 100%{transform:scale(2.4);opacity:0} }
+.mp-ok .mp-ring { background: rgba(16,217,126,.2); border-color: var(--green); }
+.mp-ok .mp-pulse { border-color: var(--green); }
+.mp-warn .mp-ring { background: rgba(245,166,35,.2); border-color: var(--yellow); }
+.mp-warn .mp-pulse { border-color: var(--yellow); }
+.mp-err .mp-ring { background: rgba(240,69,88,.2); border-color: var(--red); }
+.mp-err .mp-pulse { border-color: var(--red); }
+.mp-label {
+  position: absolute; top: 16px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 8px; font-weight: 600; color: var(--tx-3);
+  white-space: nowrap;
+  background: rgba(5,12,24,.85);
+  backdrop-filter: blur(4px);
+  padding: 1px 5px; border-radius: 3px;
+}
+.map-legend {
+  display: flex; gap: 14px; padding: 8px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-card);
+}
+.ml-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--tx-3); }
+.ml-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+/* ═══════════════════════════════
+   CAMERA GRID
+═══════════════════════════════ */
+.cam-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 12px; }
+
+.cam-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all .18s;
+}
+.cam-card:hover { border-color: var(--fpt-orange); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.cam-card.c-warn { border-color: rgba(245,166,35,.4); }
+.cam-card.c-offline { border-color: rgba(240,69,88,.4); }
+
+.cam-preview {
+  height: 92px;
+  background: linear-gradient(135deg, #060E1C 0%, #0D1F38 60%, #060E1C 100%);
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+/* scanlines effect */
+.cam-preview::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.15) 2px, rgba(0,0,0,.15) 4px);
+  pointer-events: none; z-index: 1;
+}
+.cam-icon { font-size: 26px; color: var(--tx-4); opacity: .6; }
+.cam-tag {
+  position: absolute; top: 6px; left: 7px; z-index: 2;
+  font-size: 9px; font-weight: 600;
+  background: rgba(0,0,0,.65); backdrop-filter: blur(4px);
+  color: var(--tx-3); padding: 2px 6px; border-radius: 4px;
+}
+.cam-status-chip { position: absolute; top: 6px; right: 7px; z-index: 2; }
+.cam-ai-tag {
+  position: absolute; bottom: 6px; left: 7px; z-index: 2;
+  display: flex; align-items: center; gap: 4px;
+  font-size: 9px; font-weight: 700;
+  background: rgba(241,90,36,.85); backdrop-filter: blur(4px);
+  color: #fff; padding: 2px 7px; border-radius: 4px;
+}
+.cam-info { padding: 9px 11px; }
+.cam-name { font-size: 11px; font-weight: 700; color: var(--tx-1); margin-bottom: 5px; }
+.cam-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.cam-m { font-size: 10px; color: var(--tx-3); }
+.cam-m span { color: var(--tx-2); font-weight: 600; }
+
+/* ═══════════════════════════════
+   EVENT STREAM
+═══════════════════════════════ */
+.ev-stream { display: flex; flex-direction: column; gap: 7px; }
+
+.ev-card {
+  display: flex; gap: 11px; align-items: flex-start;
+  padding: 10px 13px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all .15s;
+  position: relative;
+}
+.ev-card:hover { background: var(--bg-card-hover); border-color: var(--border-bright); }
+.ev-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 3px 0 0 3px; }
+.ev-crit::before { background: var(--red); }
+.ev-warn::before { background: var(--yellow); }
+.ev-info::before { background: var(--blue); }
+.ev-action::before { background: var(--fpt-orange); }
+
+.ev-ico {
+  width: 32px; height: 32px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 15px;
+}
+.ei-red { background: var(--red-dim); color: #FF8096; }
+.ei-yellow { background: var(--yellow-dim); color: #FFD080; }
+.ei-blue { background: var(--blue-dim); color: #A0C4FF; }
+.ei-orange { background: var(--fpt-orange-dim); color: var(--fpt-orange); }
+
+.ev-body { flex: 1; min-width: 0; }
+.ev-title { font-size: 11.5px; font-weight: 700; color: var(--tx-1); margin-bottom: 2px; line-height: 1.3; }
+.ev-desc { font-size: 10.5px; color: var(--tx-3); line-height: 1.4; }
+.ev-tags { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
+.ev-tag {
+  font-size: 9px; font-weight: 600;
+  background: rgba(30,58,95,.5); border: 1px solid var(--border);
+  color: var(--tx-3); padding: 1px 6px; border-radius: 4px;
+}
+
+.ev-right { text-align: right; flex-shrink: 0; }
+.ev-time { font-size: 10px; font-family: 'JetBrains Mono', monospace; color: var(--tx-3); }
+.ev-cta {
+  margin-top: 5px; display: block; text-align: center;
+  font-size: 9.5px; font-weight: 700;
+  background: var(--fpt-orange-dim);
+  color: var(--fpt-orange); border: 1px solid var(--border-orange);
+  padding: 2px 8px; border-radius: 5px; cursor: pointer;
+  transition: .15s;
+}
+.ev-cta:hover { background: rgba(241,90,36,.25); }
+
+/* ═══════════════════════════════
+   ZONE GRID (PCCC)
+═══════════════════════════════ */
+.zone-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-bottom: 12px; }
+.zone-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 11px 13px;
+  cursor: pointer; transition: all .15s;
+}
+.zone-card:hover { border-color: var(--border-bright); transform: translateY(-1px); }
+.zone-card.zc-crit { border-color: rgba(240,69,88,.5); background: rgba(240,69,88,.04); }
+.zone-card.zc-warn { border-color: rgba(245,166,35,.4); background: rgba(245,166,35,.03); }
+.zone-hd { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; gap: 6px; }
+.zone-name { font-size: 11px; font-weight: 700; color: var(--tx-1); }
+.zone-id { font-size: 9px; color: var(--tx-3); font-family: 'JetBrains Mono', monospace; margin-top: 1px; }
+.zone-readings { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.zone-rd { font-size: 10px; }
+.zr-l { color: var(--tx-3); }
+.zr-v { font-weight: 700; }
+.zr-ok { color: var(--green); }
+.zr-hi { color: var(--yellow); }
+.zr-cr { color: var(--red); }
+
+/* ═══════════════════════════════
+   TIMELINE
+═══════════════════════════════ */
+.tl-wrap { position: relative; padding-left: 22px; }
+.tl-line { position: absolute; left: 8px; top: 0; bottom: 0; width: 1px; background: var(--border); }
+.tl-item { position: relative; margin-bottom: 14px; }
+.tl-dot {
+  position: absolute; left: -18px; top: 3px;
+  width: 11px; height: 11px; border-radius: 50%;
+  border: 2px solid;
+}
+.tl-ok { background: rgba(16,217,126,.15); border-color: var(--green); }
+.tl-crit { background: rgba(240,69,88,.15); border-color: var(--red); animation: blink .7s infinite; }
+.tl-warn { background: rgba(245,166,35,.15); border-color: var(--yellow); }
+.tl-t { font-size: 10px; font-family: 'JetBrains Mono', monospace; color: var(--tx-3); margin-bottom: 2px; }
+.tl-c { font-size: 11px; color: var(--tx-2); line-height: 1.4; }
+.tl-c strong { color: var(--tx-1); }
+
+/* ═══════════════════════════════
+   UAV CARDS
+═══════════════════════════════ */
+.uav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.uav-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  cursor: pointer; transition: all .18s;
+}
+.uav-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+.uav-card.uc-active { border-color: rgba(61,142,245,.4); }
+.uav-hd { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 9px; }
+.uav-name { font-size: 12px; font-weight: 800; color: var(--tx-1); }
+.uav-type { font-size: 9.5px; color: var(--tx-3); margin-top: 1px; }
+.uav-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px; }
+.uav-st { font-size: 10px; }
+.uav-sl { color: var(--tx-3); }
+.uav-sv { font-weight: 600; color: var(--tx-2); }
+.uav-bat-label { font-size: 9.5px; color: var(--tx-3); margin-bottom: 3px; display: flex; justify-content: space-between; }
+.bat-bar { height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.bat-fill { height: 100%; border-radius: 99px; }
+.bf-hi { background: linear-gradient(90deg, var(--green), #4DFFA8); }
+.bf-mid { background: linear-gradient(90deg, var(--yellow), #FFD080); }
+.bf-lo { background: linear-gradient(90deg, var(--red), #FF8096); }
+
+/* ═══════════════════════════════
+   HEALTH METRICS GRID
+═══════════════════════════════ */
+.hm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.hm-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px; }
+.hm-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
+.hm-title { font-size: 11px; font-weight: 700; color: var(--tx-1); display: flex; align-items: center; gap: 6px; }
+.hm-score { font-size: 22px; font-weight: 800; }
+.hm-items { display: flex; flex-direction: column; gap: 8px; }
+.hm-item { }
+.hm-row { display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 3px; }
+.hm-name { color: var(--tx-3); }
+.hm-val { font-weight: 700; }
+
+/* ═══════════════════════════════
+   DEVICE STAT TILES (dashboard)
+═══════════════════════════════ */
+.dev-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dev-tile {
+  display: flex; align-items: center; gap: 11px;
+  padding: 11px 13px;
+  background: rgba(8,15,28,.5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer; transition: all .15s;
+}
+.dev-tile:hover { border-color: var(--border-bright); background: var(--bg-card-hover); transform: translateY(-1px); }
+.dev-tile-icon {
+  width: 38px; height: 38px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.dti-orange { background: var(--fpt-orange-dim); color: var(--fpt-orange); border: 1px solid var(--border-orange); }
+.dti-red { background: var(--red-dim); color: #FF8096; border: 1px solid rgba(240,69,88,.3); }
+.dti-blue { background: var(--blue-dim); color: #7DB8FF; border: 1px solid rgba(61,142,245,.3); }
+.dti-cyan { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(0,212,232,.25); }
+.dev-tile-val { font-size: 20px; font-weight: 800; line-height: 1; }
+.dev-tile-label { font-size: 10px; color: var(--tx-3); margin-top: 1px; }
+
+/* ═══════════════════════════════
+   MODAL
+═══════════════════════════════ */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.6); backdrop-filter: blur(6px);
+  z-index: 200; align-items: center; justify-content: center;
+}
+.modal-overlay.show { display: flex; animation: fadeIn .2s; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+.modal {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  border-radius: 12px;
+  width: 560px; max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 64px rgba(0,0,0,.6);
+  animation: modalSlide .2s ease;
+}
+@keyframes modalSlide { from{transform:translateY(10px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+.modal-hd {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0;
+  background: var(--bg-panel); z-index: 1;
+}
+.modal-title { font-size: 14px; font-weight: 800; color: var(--tx-1); }
+.modal-close {
+  width: 28px; height: 28px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--tx-3); font-size: 16px;
+  background: transparent; border: 1px solid var(--border);
+  transition: .15s;
+}
+.modal-close:hover { background: var(--bg-card); color: var(--tx-1); }
+.modal-body { padding: 16px 18px; }
+
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 14px; }
+.detail-item {
+  background: rgba(8,15,28,.5);
+  border: 1px solid var(--border);
+  border-radius: 8px; padding: 9px 11px;
+}
+.detail-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--tx-3); margin-bottom: 4px; }
+.detail-val { font-size: 13px; font-weight: 700; color: var(--tx-1); }
+.detail-sub { font-size: 9.5px; color: var(--tx-3); margin-top: 2px; }
+.modal-section-label { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--tx-3); margin: 14px 0 8px; }
+.modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+.modal-actions .btn { flex: 1; justify-content: center; }
+
+/* ═══════════════════════════════
+   SYSTEM ALERT BANNER
+═══════════════════════════════ */
+.crit-banner {
+  background: linear-gradient(135deg, rgba(240,69,88,.06), rgba(240,69,88,.03));
+  border: 1px solid rgba(240,69,88,.35);
+  border-left: 3px solid var(--red);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 14px;
+}
+.crit-banner i { font-size: 18px; color: var(--red); flex-shrink: 0; }
+.crit-text { flex: 1; font-size: 11px; color: rgba(255,128,150,.9); line-height: 1.5; }
+.crit-text strong { color: var(--red); font-weight: 800; }
+.crit-btn {
+  font-size: 10px; font-weight: 700;
+  background: rgba(240,69,88,.2); color: #FF8096;
+  border: 1px solid rgba(240,69,88,.4);
+  padding: 5px 12px; border-radius: 6px;
+  cursor: pointer; white-space: nowrap; transition: .15s;
+  font-family: inherit;
+}
+.crit-btn:hover { background: rgba(240,69,88,.35); }
+
+</style>
+</head>
+<body>
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="logo-wrap">
+    <div class="logo-mark">FPT</div>
+    <div class="logo-text">
+      <div class="logo-brand">Telecom</div>
+      <div class="logo-sub">NSP Command</div>
+    </div>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-center">
+    <i class="ti ti-shield-check"></i>
+    Hệ Thống Giám Sát Quốc Gia &nbsp;·&nbsp; Camera AI &nbsp;·&nbsp; PCCC &nbsp;·&nbsp; UAV
+  </div>
+  <div class="tb-right">
+    <div class="live-chip"><div class="live-dot"></div>LIVE</div>
+    <div class="tb-clock" id="clock">14:32:07</div>
+    <div class="tb-icon-btn" onclick="showNotif()" title="Thông báo">
+      <i class="ti ti-bell"></i>
+      <div class="notif-dot">3</div>
+    </div>
+    <div class="tb-avatar-wrap">
+      <div class="tb-avatar">A</div>
+      <div class="tb-uname">Admin NSP</div>
+    </div>
+  </div>
+</div>
+
+<div id="shell">
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="nav-group-label">Tổng Quan</div>
+  <div class="nav-item active" onclick="showView('dashboard')"><i class="ti ti-layout-dashboard"></i> Dashboard <span class="badge badge-orange">3</span></div>
+  <div class="nav-item" onclick="showView('map')"><i class="ti ti-map-2"></i> Bản Đồ <span class="badge badge-dim">1.2k</span></div>
+
+  <div class="nav-group-label">Thiết Bị</div>
+  <div class="nav-item" onclick="showView('camera')"><i class="ti ti-camera"></i> Camera AI <span class="badge badge-dim">856</span></div>
+  <div class="nav-item" onclick="showView('fire')"><i class="ti ti-flame"></i> PCCC / Báo Cháy <span class="badge badge-red">2</span></div>
+  <div class="nav-item" onclick="showView('uav')"><i class="ti ti-drone"></i> UAV / Drone <span class="badge badge-dim">24</span></div>
+  <div class="nav-item" onclick="showView('nvr')"><i class="ti ti-server"></i> NVR / Server <span class="badge badge-dim">48</span></div>
+
+  <div class="nav-group-label">Giám Sát</div>
+  <div class="nav-item" onclick="showView('health')"><i class="ti ti-heartbeat"></i> Sức Khỏe HT</div>
+  <div class="nav-item" onclick="showView('events')"><i class="ti ti-bell-ringing"></i> Sự Kiện <span class="badge badge-red">12</span></div>
+  <div class="nav-item" onclick="showView('live')"><i class="ti ti-video"></i> Xem Trực Tiếp</div>
+  <div class="nav-item" onclick="showView('history')"><i class="ti ti-history"></i> Lịch Sử Video</div>
+
+  <div class="nav-group-label">Quản Trị</div>
+  <div class="nav-item" onclick="showView('reports')"><i class="ti ti-report-analytics"></i> Báo Cáo</div>
+  <div class="nav-item" onclick="showView('config')"><i class="ti ti-settings"></i> Cấu Hình</div>
+
+  <div class="sidebar-footer">
+    <div class="sf-label">System Health</div>
+    <div class="sf-row"><span class="sf-name">Uptime</span><div class="sf-bar"><div class="sf-fill hf-green" style="width:98%"></div></div><span class="sf-val">98%</span></div>
+    <div class="sf-row"><span class="sf-name">Storage</span><div class="sf-bar"><div class="sf-fill hf-yellow" style="width:74%"></div></div><span class="sf-val">74%</span></div>
+    <div class="sf-row"><span class="sf-name">Network</span><div class="sf-bar"><div class="sf-fill hf-blue" style="width:62%"></div></div><span class="sf-val">62%</span></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+<!-- ══ DASHBOARD ══ -->
+<div class="view active" id="view-dashboard">
+<div class="view-body">
+  <div class="ph">
+    <div class="ph-left">
+      <div class="ph-icon phi-orange"><i class="ti ti-layout-dashboard"></i></div>
+      <div><div class="ph-title">Dashboard Tổng Quan</div><div class="ph-sub">Hệ thống giám sát quốc gia · Cập nhật thời gian thực</div></div>
+    </div>
+    <div class="ph-right">
+      <button class="btn btn-ghost btn-sm"><i class="ti ti-refresh"></i> Làm mới</button>
+      <button class="btn btn-primary btn-sm"><i class="ti ti-download"></i> Xuất báo cáo</button>
+    </div>
+  </div>
+
+  <div class="crit-banner">
+    <i class="ti ti-alert-circle"></i>
+    <div class="crit-text"><strong>2 cảnh báo PCCC nghiêm trọng</strong> tại HCM-T12-TòaA và HCM-G3-KhuB — Camera AI đã xác nhận lửa thực · Sprinkler đã kích hoạt</div>
+    <button class="crit-btn" onclick="showView('fire')">Xem ngay →</button>
+  </div>
+
+  <div class="kpi-grid kpi-4">
+    <div class="kpi-card kc-orange"><div class="kpi-label">Tổng Thiết Bị</div><div class="kpi-val">1,284</div><div class="kpi-sub kpi-up">↑ 12 thiết bị tuần này</div></div>
+    <div class="kpi-card kc-green"><div class="kpi-label">Đang Online</div><div class="kpi-val">1,261</div><div class="kpi-sub">98.2% uptime hệ thống</div></div>
+    <div class="kpi-card kc-red"><div class="kpi-label">Cảnh Báo Mở</div><div class="kpi-val">23</div><div class="kpi-sub kpi-down">↑ 3 nghiêm trọng hôm nay</div></div>
+    <div class="kpi-card kc-blue"><div class="kpi-label">Sự Kiện Hôm Nay</div><div class="kpi-val">148</div><div class="kpi-sub">12 chờ xử lý</div></div>
+  </div>
+
+  <div class="kpi-grid kpi-4">
+    <div class="kpi-card kc-orange" style="cursor:pointer" onclick="showView('camera')"><div class="kpi-label">Camera AI</div><div class="kpi-val">856</div><div class="kpi-sub">843 online · 13 offline</div></div>
+    <div class="kpi-card kc-red" style="cursor:pointer" onclick="showView('fire')"><div class="kpi-label">Cảm Biến PCCC</div><div class="kpi-val">324</div><div class="kpi-sub">310 bình thường · 2 cảnh báo</div></div>
+    <div class="kpi-card kc-blue" style="cursor:pointer" onclick="showView('uav')"><div class="kpi-label">UAV Sẵn Sàng</div><div class="kpi-val">19/24</div><div class="kpi-sub">5 đang sạc hoặc bảo trì</div></div>
+    <div class="kpi-card kc-cyan" style="cursor:pointer" onclick="showView('nvr')"><div class="kpi-label">NVR / Server</div><div class="kpi-val">48</div><div class="kpi-sub">100% hoạt động</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-hd"><div class="panel-title"><i class="ti ti-bell-ringing"></i>Sự Kiện Gần Đây</div><button class="btn btn-ghost btn-sm" onclick="showView('events')">Xem tất cả</button></div>
+      <div class="ev-stream">
+        <div class="ev-card ev-crit" onclick="openFireDetail()"><div class="ev-ico ei-red"><i class="ti ti-flame"></i></div><div class="ev-body"><div class="ev-title">PCCC-HCM-T12-A — Phát hiện cháy · AI xác nhận</div><div class="ev-desc">Tầng 12, Tòa A, TP.HCM · Khói 72% · CO 89ppm · Sprinkler đã kích hoạt</div><div class="ev-tags"><span class="ev-tag">PCCC</span><span class="ev-tag">Nghiêm trọng</span><span class="ev-tag">HCM</span></div></div><div class="ev-right"><div class="ev-time">14:29:41</div><div class="ev-cta">Xử lý →</div></div></div>
+        <div class="ev-card ev-crit"><div class="ev-ico ei-red"><i class="ti ti-camera-off"></i></div><div class="ev-body"><div class="ev-title">CAM-DN-007 — Mất kết nối đột ngột 1h23m</div><div class="ev-desc">Ngã tư Nguyễn Văn Linh, Đà Nẵng · Kiểm tra nguồn điện</div><div class="ev-tags"><span class="ev-tag">Camera</span><span class="ev-tag">Đà Nẵng</span></div></div><div class="ev-right"><div class="ev-time">13:08:22</div></div></div>
+        <div class="ev-card ev-warn"><div class="ev-ico ei-yellow"><i class="ti ti-cpu"></i></div><div class="ev-body"><div class="ev-title">CAM-HCM-024 — CPU Nhiệt độ cao 72°C</div><div class="ev-desc">AI load cao · Thermal 4K · RAM 91% — Nguy cơ giảm FPS</div></div><div class="ev-right"><div class="ev-time">14:15:07</div></div></div>
+        <div class="ev-card ev-info"><div class="ev-ico ei-blue"><i class="ti ti-user-scan"></i></div><div class="ev-body"><div class="ev-title">CAM-HN-019 — AI phát hiện đột nhập khu hạn chế</div><div class="ev-desc">Khu vực B2 · 1 người · Nhận dạng khuôn mặt đang xử lý</div></div><div class="ev-right"><div class="ev-time">14:31:55</div></div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hd"><div class="panel-title"><i class="ti ti-map-pin"></i>Bản Đồ Thiết Bị</div><button class="btn btn-ghost btn-sm" onclick="showView('map')">Mở rộng</button></div>
+      <div class="map-widget">
+        <div class="map-body">
+          <div class="map-grid"></div>
+          <div class="map-pin mp-ok" style="left:42%;top:22%"><div class="mp-ring"></div><div class="mp-pulse"></div><div class="mp-label">Hà Nội (412)</div></div>
+          <div class="map-pin mp-ok" style="left:35%;top:15%"><div class="mp-ring"></div><div class="mp-pulse"></div><div class="mp-label">Hải Phòng (98)</div></div>
+          <div class="map-pin mp-warn" style="left:58%;top:52%"><div class="mp-ring"></div><div class="mp-pulse"></div><div class="mp-label">Đà Nẵng (156)</div></div>
+          <div class="map-pin mp-err" style="left:44%;top:80%"><div class="mp-ring"></div><div class="mp-pulse"></div><div class="mp-label">TP.HCM (489)</div></div>
+          <div class="map-pin mp-ok" style="left:38%;top:88%"><div class="mp-ring"></div><div class="mp-pulse"></div><div class="mp-label">Cần Thơ (74)</div></div>
+          <div class="map-pin mp-ok" style="left:62%;top:66%"><div class="mp-ring"></div><div class="mp-pulse"></div><div class="mp-label">Nha Trang (55)</div></div>
+        </div>
+        <div class="map-legend">
+          <div class="ml-item"><div class="ml-dot" style="background:var(--green)"></div>Bình thường</div>
+          <div class="ml-item"><div class="ml-dot" style="background:var(--yellow)"></div>Cảnh báo</div>
+          <div class="ml-item"><div class="ml-dot" style="background:var(--red)"></div>Sự cố</div>
+          <div style="margin-left:auto;font-size:9.5px;color:var(--tx-3);font-family:'JetBrains Mono',monospace">6 vùng · 1,284 thiết bị</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-hd"><div class="panel-title"><i class="ti ti-activity"></i>Sức Khỏe Hệ Thống</div><button class="btn btn-ghost btn-sm" onclick="showView('health')">Chi tiết</button></div>
+      <div style="display:flex;flex-direction:column;gap:11px;">
+        <div><div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:4px;"><span style="color:var(--tx-3)">Camera Online</span><span style="color:var(--green);font-weight:700">98.5%</span></div><div class="hbar"><div class="hbar-fill hf-green" style="width:98.5%"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:4px;"><span style="color:var(--tx-3)">PCCC Hoạt Động</span><span style="color:var(--green);font-weight:700">96.3%</span></div><div class="hbar"><div class="hbar-fill hf-green" style="width:96.3%"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:4px;"><span style="color:var(--tx-3)">UAV Sẵn Sàng</span><span style="color:var(--yellow);font-weight:700">79.2%</span></div><div class="hbar"><div class="hbar-fill hf-yellow" style="width:79%"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:4px;"><span style="color:var(--tx-3)">Băng Thông Mạng</span><span style="color:var(--blue);font-weight:700">62%</span></div><div class="hbar"><div class="hbar-fill hf-blue" style="width:62%"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:4px;"><span style="color:var(--tx-3)">Dung Lượng Lưu Trữ</span><span style="color:var(--yellow);font-weight:700">74%</span></div><div class="hbar"><div class="hbar-fill hf-yellow" style="width:74%"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:4px;"><span style="color:var(--tx-3)">AI Engine Load</span><span style="color:var(--fpt-orange);font-weight:700">68%</span></div><div class="hbar"><div class="hbar-fill hf-orange" style="width:68%"></div></div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hd"><div class="panel-title"><i class="ti ti-device-analytics"></i>Phân Bổ Thiết Bị</div></div>
+      <div class="dev-tiles">
+        <div class="dev-tile" onclick="showView('camera')"><div class="dev-tile-icon dti-orange"><i class="ti ti-camera"></i></div><div><div class="dev-tile-val" style="color:var(--fpt-orange)">856</div><div class="dev-tile-label">Camera AI</div></div></div>
+        <div class="dev-tile" onclick="showView('fire')"><div class="dev-tile-icon dti-red"><i class="ti ti-flame"></i></div><div><div class="dev-tile-val" style="color:#FF8096">324</div><div class="dev-tile-label">PCCC / Cảm Biến</div></div></div>
+        <div class="dev-tile" onclick="showView('uav')"><div class="dev-tile-icon dti-blue"><i class="ti ti-drone"></i></div><div><div class="dev-tile-val" style="color:#7DB8FF">24</div><div class="dev-tile-label">UAV / Drone</div></div></div>
+        <div class="dev-tile" onclick="showView('nvr')"><div class="dev-tile-icon dti-cyan"><i class="ti ti-server"></i></div><div><div class="dev-tile-val" style="color:var(--cyan)">80</div><div class="dev-tile-label">NVR / Server</div></div></div>
+      </div>
+    </div>
+  </div>
+</div><!-- view-body -->
+</div><!-- view-dashboard -->
+
+<!-- ══ CAMERA AI ══ -->
+<div class="view" id="view-camera">
+<div class="view-body">
+  <div class="ph">
+    <div class="ph-left"><div class="ph-icon phi-orange"><i class="ti ti-camera"></i></div><div><div class="ph-title">Camera AI — Giám Sát</div><div class="ph-sub">856 thiết bị · 843 online · 13 offline · Toàn quốc</div></div></div>
+    <div class="ph-right"><button class="btn btn-ghost btn-sm"><i class="ti ti-map"></i> Bản đồ</button><button class="btn btn-primary btn-sm"><i class="ti ti-plus"></i> Thêm camera</button></div>
+  </div>
+  <div class="kpi-grid kpi-5">
+    <div class="kpi-card kc-green"><div class="kpi-label">Online</div><div class="kpi-val">843</div><div class="kpi-sub">98.5%</div></div>
+    <div class="kpi-card kc-red"><div class="kpi-label">Offline</div><div class="kpi-val">13</div><div class="kpi-sub">1.5%</div></div>
+    <div class="kpi-card kc-yellow"><div class="kpi-label">Cảnh Báo</div><div class="kpi-val">8</div><div class="kpi-sub">CPU/Nhiệt cao</div></div>
+    <div class="kpi-card kc-orange"><div class="kpi-label">AI Sự Kiện</div><div class="kpi-val">47</div><div class="kpi-sub">Hôm nay</div></div>
+    <div class="kpi-card kc-blue"><div class="kpi-label">Đang Ghi</div><div class="kpi-val">843</div><div class="kpi-sub">720p — 4K</div></div>
+  </div>
+  <div class="filter-bar">
+    <input class="filter-input" placeholder="🔍 Tìm camera, ID, địa chỉ...">
+    <select class="filter-select"><option>Tất cả tỉnh thành</option><option>Hà Nội</option><option>TP.HCM</option><option>Đà Nẵng</option></select>
+    <select class="filter-select"><option>Tất cả loại</option><option>IP Camera</option><option>Thermal</option><option>Panoramic</option></select>
+    <button class="ftab active" onclick="setTab(this)">Tất cả (856)</button>
+    <button class="ftab" onclick="setTab(this)">Online (843)</button>
+    <button class="ftab" onclick="setTab(this)">Offline (13)</button>
+    <button class="ftab" onclick="setTab(this)">Cảnh báo (8)</button>
+  </div>
+  <div class="cam-grid">
+    <div class="cam-card" onclick="openCamDetail('cam1')"><div class="cam-preview"><i class="ti ti-camera cam-icon"></i><div class="cam-tag">4K · IP</div><div class="cam-status-chip"><span class="chip ch-online"><span class="chip-dot"></span>Online</span></div><div class="cam-ai-tag"><i class="ti ti-brain" style="font-size:9px"></i>AI Active</div></div><div class="cam-info"><div class="cam-name">CAM-HN-001 · Hà Nội</div><div class="cam-metrics"><div class="cam-m">CPU: <span>34%</span></div><div class="cam-m">RAM: <span>61%</span></div><div class="cam-m">FPS: <span>30fps</span></div><div class="cam-m">Uptime: <span>12d 4h</span></div></div></div></div>
+    <div class="cam-card" onclick="openCamDetail('cam2')"><div class="cam-preview"><i class="ti ti-camera cam-icon"></i><div class="cam-tag">4K · Thermal</div><div class="cam-status-chip"><span class="chip ch-online"><span class="chip-dot"></span>Online</span></div><div class="cam-ai-tag"><i class="ti ti-brain" style="font-size:9px"></i>Fire Detect</div></div><div class="cam-info"><div class="cam-name">CAM-HN-012 · Hà Nội</div><div class="cam-metrics"><div class="cam-m">CPU: <span>45%</span></div><div class="cam-m">RAM: <span>58%</span></div><div class="cam-m">FPS: <span>25fps</span></div><div class="cam-m">Nhiệt: <span>52°C</span></div></div></div></div>
+    <div class="cam-card c-warn" onclick="openCamDetail('cam3')"><div class="cam-preview" style="background:linear-gradient(135deg,#180D00,#281500)"><i class="ti ti-camera cam-icon" style="color:var(--yellow)"></i><div class="cam-tag">4K · Thermal</div><div class="cam-status-chip"><span class="chip ch-warn"><span class="chip-dot"></span>Cảnh báo</span></div></div><div class="cam-info"><div class="cam-name" style="color:var(--yellow)">CAM-HCM-024 · HCM ⚠</div><div class="cam-metrics"><div class="cam-m">CPU: <span style="color:var(--yellow)">87%</span></div><div class="cam-m">RAM: <span style="color:var(--yellow)">91%</span></div><div class="cam-m">Nhiệt: <span style="color:var(--yellow)">72°C</span></div><div class="cam-m">FPS: <span>18fps</span></div></div></div></div>
+    <div class="cam-card c-offline" onclick="openCamDetail('cam4')"><div class="cam-preview" style="background:#06090F"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;z-index:2"><i class="ti ti-camera-off" style="font-size:22px;color:var(--red);opacity:.7"></i><span style="font-size:9px;color:var(--red);font-weight:700;letter-spacing:1px">MẤT KẾT NỐI</span></div><div class="cam-tag">1080p · IP</div><div class="cam-status-chip"><span class="chip ch-offline"><span class="chip-dot"></span>Offline</span></div></div><div class="cam-info"><div class="cam-name" style="color:var(--red)">CAM-DN-007 · Đà Nẵng ✕</div><div class="cam-metrics"><div class="cam-m">Offline: <span style="color:var(--red)">1h 23m</span></div><div class="cam-m">IP: <span style="font-family:'JetBrains Mono',monospace;font-size:9px">10.1.7.24</span></div><div class="cam-m">Lần cuối: <span>13:08</span></div><div class="cam-m">Nghi ngờ: <span>Mất điện</span></div></div></div></div>
+    <div class="cam-card" onclick="openCamDetail('cam5')"><div class="cam-preview"><i class="ti ti-camera cam-icon"></i><div class="cam-tag">360° · Pano</div><div class="cam-status-chip"><span class="chip ch-online"><span class="chip-dot"></span>Online</span></div><div class="cam-ai-tag"><i class="ti ti-brain" style="font-size:9px"></i>Crowd AI</div></div><div class="cam-info"><div class="cam-name">CAM-HCM-056 · HCM</div><div class="cam-metrics"><div class="cam-m">CPU: <span>41%</span></div><div class="cam-m">FPS: <span>30fps</span></div><div class="cam-m">Người: <span>247</span></div><div class="cam-m">Uptime: <span>30d</span></div></div></div></div>
+    <div class="cam-card" onclick="openCamDetail('cam6')"><div class="cam-preview"><i class="ti ti-camera cam-icon"></i><div class="cam-tag">4K · PoE</div><div class="cam-status-chip"><span class="chip ch-online"><span class="chip-dot"></span>Online</span></div><div class="cam-ai-tag"><i class="ti ti-brain" style="font-size:9px"></i>LPR Active</div></div><div class="cam-info"><div class="cam-name">CAM-HN-089 · Hà Nội</div><div class="cam-metrics"><div class="cam-m">CPU: <span>38%</span></div><div class="cam-m">RAM: <span>54%</span></div><div class="cam-m">Biển số: <span>1.2k/ngày</span></div><div class="cam-m">Uptime: <span>45d</span></div></div></div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-hd"><div class="panel-title"><i class="ti ti-table"></i>Danh Sách Camera</div></div>
+    <table class="tbl"><thead><tr><th>ID</th><th>Địa Điểm</th><th>Loại</th><th>Độ Phân Giải</th><th>Trạng Thái</th><th>CPU</th><th>FPS</th><th>Uptime</th><th>AI</th></tr></thead><tbody>
+      <tr><td class="tbl-id">CAM-HN-001</td><td>Hà Nội · Q. Hoàn Kiếm</td><td>IP Camera</td><td>4K</td><td><span class="chip ch-online"><span class="chip-dot"></span>Online</span></td><td style="color:var(--green)">34%</td><td>30fps</td><td>12d 4h</td><td>Face + Behavior</td></tr>
+      <tr><td class="tbl-id">CAM-HN-012</td><td>Hà Nội · Q. Đống Đa</td><td>Thermal</td><td>4K</td><td><span class="chip ch-online"><span class="chip-dot"></span>Online</span></td><td>45%</td><td>25fps</td><td>8d 12h</td><td>Fire Detect</td></tr>
+      <tr><td class="tbl-id" style="color:var(--yellow)">CAM-HCM-024 ⚠</td><td>HCM · Q.1</td><td>Thermal</td><td>4K</td><td><span class="chip ch-warn"><span class="chip-dot"></span>Cảnh báo</span></td><td style="color:var(--yellow)">87%</td><td>18fps</td><td>2d 6h</td><td>Fire Detect</td></tr>
+      <tr><td class="tbl-id" style="color:var(--red)">CAM-DN-007 ✕</td><td>Đà Nẵng · Nguyễn Văn Linh</td><td>IP Camera</td><td>1080p</td><td><span class="chip ch-offline"><span class="chip-dot"></span>Offline</span></td><td style="color:var(--red)">—</td><td>—</td><td style="color:var(--red)">Offline 1h23m</td><td>—</td></tr>
+      <tr><td class="tbl-id">CAM-HCM-056</td><td>HCM · Q.7 · Phú Mỹ Hưng</td><td>Panoramic</td><td>360°</td><td><span class="chip ch-online"><span class="chip-dot"></span>Online</span></td><td>41%</td><td>30fps</td><td>30d</td><td>Crowd Analytics</td></tr>
+      <tr><td class="tbl-id">CAM-HN-089</td><td>Hà Nội · Cầu Nhật Tân</td><td>IP PoE</td><td>4K</td><td><span class="chip ch-online"><span class="chip-dot"></span>Online</span></td><td>38%</td><td>30fps</td><td>45d</td><td>LPR</td></tr>
+    </tbody></table>
+  </div>
+</div></div>
+
+
+<!-- ══ PCCC ══ -->
+<div class="view" id="view-fire">
+<div class="view-body">
+  <div class="ph">
+    <div class="ph-left"><div class="ph-icon phi-red"><i class="ti ti-flame"></i></div><div><div class="ph-title">PCCC — Hệ Thống Báo Cháy</div><div class="ph-sub">324 cảm biến · 2 cảnh báo nghiêm trọng · Yêu cầu xử lý ngay</div></div></div>
+    <div class="ph-right"><button class="btn btn-ghost btn-sm"><i class="ti ti-file-report"></i> Báo cáo</button><button class="btn btn-danger btn-sm"><i class="ti ti-alert-triangle"></i> Kích hoạt khẩn cấp</button></div>
+  </div>
+  <div class="crit-banner">
+    <i class="ti ti-flame"></i>
+    <div class="crit-text"><strong>CẢNH BÁO NGHIÊM TRỌNG:</strong> PCCC-HCM-T12-A và PCCC-HCM-G3-B — Mức khói/CO vượt ngưỡng. Camera AI đã xác nhận lửa thực. Liên hệ PCCC 114 ngay.</div>
+    <button class="crit-btn">Gọi 114 →</button>
+  </div>
+  <div class="kpi-grid kpi-4">
+    <div class="kpi-card kc-green"><div class="kpi-label">Bình Thường</div><div class="kpi-val">310</div><div class="kpi-sub">95.7% cảm biến</div></div>
+    <div class="kpi-card kc-red"><div class="kpi-label">Nghiêm Trọng</div><div class="kpi-val">2</div><div class="kpi-sub">Cần xử lý ngay</div></div>
+    <div class="kpi-card kc-yellow"><div class="kpi-label">Cảnh Báo</div><div class="kpi-val">8</div><div class="kpi-sub">Đang theo dõi</div></div>
+    <div class="kpi-card kc-blue"><div class="kpi-label">Bảo Trì</div><div class="kpi-val">4</div><div class="kpi-sub">Đang kiểm định</div></div>
+  </div>
+  <div class="panel mb12">
+    <div class="panel-hd"><div class="panel-title"><i class="ti ti-building"></i>Theo Dõi Theo Khu Vực</div><button class="btn btn-ghost btn-sm">Xem tất cả zones</button></div>
+    <div class="zone-grid">
+      <div class="zone-card zc-crit" onclick="openFireDetail()">
+        <div class="zone-hd"><div><div class="zone-name">Tòa A · Tầng 12</div><div class="zone-id">PCCC-HCM-T12-A</div></div><span class="chip ch-crit">🔥 Nguy hiểm</span></div>
+        <div class="zone-readings"><div class="zone-rd"><div class="zr-l">Khói</div><div class="zr-v zr-cr">⬆ 72%</div></div><div class="zone-rd"><div class="zr-l">Nhiệt độ</div><div class="zr-v zr-cr">68°C</div></div><div class="zone-rd"><div class="zr-l">CO</div><div class="zr-v zr-cr">89ppm</div></div><div class="zone-rd"><div class="zr-l">Camera AI</div><div class="zr-v zr-cr">Có lửa</div></div></div>
+      </div>
+      <div class="zone-card zc-crit" onclick="openFireDetail2()">
+        <div class="zone-hd"><div><div class="zone-name">Garage 3 · Khu B</div><div class="zone-id">PCCC-HCM-G3-B</div></div><span class="chip ch-crit">🔥 Nguy hiểm</span></div>
+        <div class="zone-readings"><div class="zone-rd"><div class="zr-l">Khói</div><div class="zr-v zr-cr">⬆ 58%</div></div><div class="zone-rd"><div class="zr-l">Nhiệt độ</div><div class="zr-v zr-cr">61°C</div></div><div class="zone-rd"><div class="zr-l">CO</div><div class="zr-v zr-hi">34ppm</div></div><div class="zone-rd"><div class="zr-l">Gas</div><div class="zr-v zr-cr">Phát hiện</div></div></div>
+      </div>
+      <div class="zone-card zc-warn">
+        <div class="zone-hd"><div><div class="zone-name">Kho Hàng · Lô C</div><div class="zone-id">PCCC-HN-KC-03</div></div><span class="chip ch-warn">⚠ Theo dõi</span></div>
+        <div class="zone-readings"><div class="zone-rd"><div class="zr-l">Khói</div><div class="zr-v zr-hi">22%</div></div><div class="zone-rd"><div class="zr-l">Nhiệt độ</div><div class="zr-v zr-hi">44°C</div></div><div class="zone-rd"><div class="zr-l">CO</div><div class="zr-v zr-ok">8ppm</div></div><div class="zone-rd"><div class="zr-l">Camera AI</div><div class="zr-v zr-ok">Bình thường</div></div></div>
+      </div>
+      <div class="zone-card">
+        <div class="zone-hd"><div><div class="zone-name">Server Room · T5</div><div class="zone-id">PCCC-HN-SR-05</div></div><span class="chip ch-online">✓ Bình thường</span></div>
+        <div class="zone-readings"><div class="zone-rd"><div class="zr-l">Khói</div><div class="zr-v zr-ok">1%</div></div><div class="zone-rd"><div class="zr-l">Nhiệt độ</div><div class="zr-v zr-ok">21°C</div></div><div class="zone-rd"><div class="zr-l">CO</div><div class="zr-v zr-ok">2ppm</div></div><div class="zone-rd"><div class="zr-l">Halon</div><div class="zr-v zr-ok">Sẵn sàng</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-hd"><div class="panel-title"><i class="ti ti-timeline"></i>Timeline — PCCC-HCM-T12-A</div></div>
+      <div class="tl-wrap"><div class="tl-line"></div>
+        <div class="tl-item"><div class="tl-dot tl-crit"></div><div class="tl-t">14:29:41</div><div class="tl-c"><strong>Cảm biến khói kích hoạt</strong> — Mức 72%, vượt ngưỡng 35%</div></div>
+        <div class="tl-item"><div class="tl-dot tl-crit"></div><div class="tl-t">14:30:05</div><div class="tl-c"><strong>Camera AI xác nhận lửa</strong> — Nhận diện ngọn lửa tại góc B</div></div>
+        <div class="tl-item"><div class="tl-dot tl-crit"></div><div class="tl-t">14:30:11</div><div class="tl-c"><strong>Kích hoạt còi báo cháy</strong> — Tầng 10-14, Tòa A</div></div>
+        <div class="tl-item"><div class="tl-dot tl-crit"></div><div class="tl-t">14:30:15</div><div class="tl-c"><strong>Sprinkler T12 kích hoạt</strong> — Hệ thống dập lửa tự động</div></div>
+        <div class="tl-item"><div class="tl-dot tl-warn"></div><div class="tl-t">14:30:18</div><div class="tl-c"><strong>Thông báo gửi tới 114</strong> — PCCC TP.HCM đã nhận</div></div>
+        <div class="tl-item"><div class="tl-dot tl-warn"></div><div class="tl-t">14:31:02</div><div class="tl-c"><strong>Sơ tán tầng 10-15</strong> — Hệ thống exit light và PA kích hoạt</div></div>
+        <div class="tl-item"><div class="tl-dot tl-warn"></div><div class="tl-t">14:32:07</div><div class="tl-c" style="color:var(--yellow)"><strong>Đang xử lý</strong> — Chờ xác nhận từ đội PCCC hiện trường</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-hd"><div class="panel-title"><i class="ti ti-list-check"></i>Danh Sách Cảm Biến</div></div>
+      <table class="tbl"><thead><tr><th>ID</th><th>Loại</th><th>Vị trí</th><th>Trạng thái</th><th>Giá trị</th></tr></thead><tbody>
+        <tr><td class="tbl-id" style="color:var(--red)">PCCC-HCM-T12-A</td><td>Multi-sensor</td><td>Tầng 12, HCM</td><td><span class="chip ch-crit">Nguy hiểm</span></td><td style="color:var(--red)">Khói 72%</td></tr>
+        <tr><td class="tbl-id" style="color:var(--red)">PCCC-HCM-G3-B</td><td>Gas+Heat</td><td>Garage 3, HCM</td><td><span class="chip ch-crit">Nguy hiểm</span></td><td style="color:var(--red)">CO 89ppm</td></tr>
+        <tr><td class="tbl-id" style="color:var(--yellow)">PCCC-HN-KC-03</td><td>Smoke</td><td>Kho C, Hà Nội</td><td><span class="chip ch-warn">Theo dõi</span></td><td style="color:var(--yellow)">Khói 22%</td></tr>
+        <tr><td class="tbl-id">PCCC-HN-SR-05</td><td>Halon</td><td>Server T5, HN</td><td><span class="chip ch-online">Bình thường</span></td><td style="color:var(--green)">Normal</td></tr>
+        <tr><td class="tbl-id">PCCC-DN-LT-01</td><td>Flame</td><td>Lobby, Đà Nẵng</td><td><span class="chip ch-online">Bình thường</span></td><td style="color:var(--green)">Normal</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</div></div>
+
+<!-- ══ UAV ══ -->
+<div class="view" id="view-uav">
+<div class="view-body">
+  <div class="ph">
+    <div class="ph-left"><div class="ph-icon phi-blue"><i class="ti ti-drone"></i></div><div><div class="ph-title">UAV / Drone — Quản Lý Bay</div><div class="ph-sub">24 thiết bị · 3 đang tuần tra · 4 sạc · 1 bảo trì</div></div></div>
+    <div class="ph-right"><button class="btn btn-ghost btn-sm"><i class="ti ti-map-route"></i> Lập lịch bay</button><button class="btn btn-primary btn-sm"><i class="ti ti-send"></i> Điều phái khẩn</button></div>
+  </div>
+  <div class="kpi-grid kpi-4">
+    <div class="kpi-card kc-blue"><div class="kpi-label">Đang Tuần Tra</div><div class="kpi-val">3</div><div class="kpi-sub">Theo lịch tự động</div></div>
+    <div class="kpi-card kc-green"><div class="kpi-label">Sẵn Sàng</div><div class="kpi-val">16</div><div class="kpi-sub">Pin &gt;80%</div></div>
+    <div class="kpi-card kc-yellow"><div class="kpi-label">Đang Sạc</div><div class="kpi-val">4</div><div class="kpi-sub">30-45 phút còn lại</div></div>
+    <div class="kpi-card kc-orange"><div class="kpi-label">Bảo Trì</div><div class="kpi-val">1</div><div class="kpi-sub">Kiểm tra định kỳ</div></div>
+  </div>
+  <div class="uav-grid">
+    <div class="uav-card uc-active" onclick="openUAVDetail('uav1')"><div class="uav-hd"><div><div class="uav-name">UAV-HCM-01</div><div class="uav-type">Hexacopter · TP.HCM</div></div><span class="chip ch-emer">🚨 Khẩn Cấp</span></div><div class="uav-stats"><div class="uav-st"><div class="uav-sl">Nhiệm vụ</div><div class="uav-sv" style="color:var(--red)">PCCC Support</div></div><div class="uav-st"><div class="uav-sl">Độ cao</div><div class="uav-sv">85m</div></div><div class="uav-st"><div class="uav-sl">Tốc độ</div><div class="uav-sv">18m/s</div></div><div class="uav-st"><div class="uav-sl">ETA điểm</div><div class="uav-sv" style="color:var(--yellow)">2 phút</div></div></div><div class="uav-bat-label"><span>Pin</span><span style="color:var(--green);font-weight:700">78%</span></div><div class="bat-bar"><div class="bat-fill bf-hi" style="width:78%"></div></div></div>
+    <div class="uav-card uc-active" onclick="openUAVDetail('uav2')"><div class="uav-hd"><div><div class="uav-name">UAV-DN-02</div><div class="uav-type">Hexacopter · Đà Nẵng</div></div><span class="chip ch-patrol">📡 Tuần Tra</span></div><div class="uav-stats"><div class="uav-st"><div class="uav-sl">Tuyến</div><div class="uav-sv">Route B-7</div></div><div class="uav-st"><div class="uav-sl">Độ cao</div><div class="uav-sv">120m</div></div><div class="uav-st"><div class="uav-sl">GPS</div><div class="uav-sv" style="color:var(--green)">Fix 14 sats</div></div><div class="uav-st"><div class="uav-sl">Camera</div><div class="uav-sv">4K+Thermal</div></div></div><div class="uav-bat-label"><span>Pin</span><span style="color:var(--green);font-weight:700">82%</span></div><div class="bat-bar"><div class="bat-fill bf-hi" style="width:82%"></div></div></div>
+    <div class="uav-card uc-active" onclick="openUAVDetail('uav3')"><div class="uav-hd"><div><div class="uav-name">UAV-HN-03</div><div class="uav-type">Fixed Wing · Hà Nội</div></div><span class="chip ch-patrol">📡 Tuần Tra</span></div><div class="uav-stats"><div class="uav-st"><div class="uav-sl">Tuyến</div><div class="uav-sv">Đê sông Hồng</div></div><div class="uav-st"><div class="uav-sl">Độ cao</div><div class="uav-sv">200m</div></div><div class="uav-st"><div class="uav-sl">Tốc độ</div><div class="uav-sv">65 km/h</div></div><div class="uav-st"><div class="uav-sl">Thời gian bay</div><div class="uav-sv" style="color:var(--green)">1h 20m</div></div></div><div class="uav-bat-label"><span>Pin</span><span style="color:var(--green);font-weight:700">91%</span></div><div class="bat-bar"><div class="bat-fill bf-hi" style="width:91%"></div></div></div>
+    <div class="uav-card" onclick="openUAVDetail('uav4')"><div class="uav-hd"><div><div class="uav-name">UAV-HN-05</div><div class="uav-type">Hexacopter · Hà Nội</div></div><span class="chip ch-charging">⚡ Sạc Pin</span></div><div class="uav-stats"><div class="uav-st"><div class="uav-sl">Vị trí</div><div class="uav-sv">Trạm HN-02</div></div><div class="uav-st"><div class="uav-sl">Hoàn thành</div><div class="uav-sv" style="color:var(--yellow)">~28 phút</div></div></div><div class="uav-bat-label"><span>Pin</span><span style="color:var(--yellow);font-weight:700">45%</span></div><div class="bat-bar"><div class="bat-fill bf-mid" style="width:45%"></div></div></div>
+    <div class="uav-card" onclick="openUAVDetail('uav5')"><div class="uav-hd"><div><div class="uav-name">UAV-HCM-07</div><div class="uav-type">Hexacopter · HCM</div></div><span class="chip ch-maint">⏸ Chờ</span></div><div class="uav-stats"><div class="uav-st"><div class="uav-sl">Vị trí</div><div class="uav-sv">Trạm HCM-01</div></div><div class="uav-st"><div class="uav-sl">Nhiệm vụ tiếp</div><div class="uav-sv">15:00 hôm nay</div></div></div><div class="uav-bat-label"><span>Pin</span><span style="color:var(--green);font-weight:700">100%</span></div><div class="bat-bar"><div class="bat-fill bf-hi" style="width:100%"></div></div></div>
+    <div class="uav-card" onclick="openUAVDetail('uav6')"><div class="uav-hd"><div><div class="uav-name">UAV-DN-04</div><div class="uav-type">Hexacopter · Đà Nẵng</div></div><span class="chip ch-maint">🔧 Bảo Trì</span></div><div class="uav-stats"><div class="uav-st"><div class="uav-sl">Nội dung</div><div class="uav-sv">Kiểm định định kỳ</div></div><div class="uav-st"><div class="uav-sl">Xong dự kiến</div><div class="uav-sv">18:00 hôm nay</div></div></div><div class="uav-bat-label"><span>Pin</span><span style="color:var(--tx-3)">Đang bảo trì</span></div><div class="bat-bar"><div class="bat-fill bf-hi" style="width:100%"></div></div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-hd"><div class="panel-title"><i class="ti ti-route"></i>Lịch Sử Nhiệm Vụ Hôm Nay</div></div>
+    <table class="tbl"><thead><tr><th>UAV ID</th><th>Nhiệm Vụ</th><th>Khu Vực</th><th>Bắt Đầu</th><th>Kết Thúc</th><th>Phát Hiện</th><th>Trạng Thái</th></tr></thead><tbody>
+      <tr><td class="tbl-id" style="color:var(--red)">UAV-HCM-01</td><td>Hỗ trợ PCCC</td><td>Tòa A, Q.1, HCM</td><td>14:31</td><td>—</td><td style="color:var(--red)">🔥 Cháy tầng 12</td><td><span class="chip ch-crit">Đang thực hiện</span></td></tr>
+      <tr><td class="tbl-id">UAV-DN-02</td><td>Tuần tra định kỳ</td><td>Đường ven biển ĐN</td><td>13:00</td><td>—</td><td>Không có</td><td><span class="chip ch-online">Đang bay</span></td></tr>
+      <tr><td class="tbl-id">UAV-HN-03</td><td>Kiểm tra đê sông</td><td>Đê sông Hồng</td><td>12:00</td><td>—</td><td>Không có</td><td><span class="chip ch-online">Đang bay</span></td></tr>
+      <tr><td class="tbl-id">UAV-HN-01</td><td>Tuần tra buổi sáng</td><td>Q. Hoàn Kiếm</td><td>08:00</td><td>10:30</td><td>Không có</td><td><span class="chip ch-info">Hoàn thành</span></td></tr>
+      <tr><td class="tbl-id">UAV-HCM-03</td><td>Kiểm tra đám đông</td><td>Công viên Tao Đàn</td><td>07:00</td><td>09:00</td><td>Đám đông 450 người</td><td><span class="chip ch-info">Hoàn thành</span></td></tr>
+    </tbody></table>
+  </div>
+</div></div>
+
+<!-- ══ SỨC KHỎE HT ══ -->
+<div class="view" id="view-health">
+<div class="view-body">
+  <div class="ph">
+    <div class="ph-left"><div class="ph-icon phi-green"><i class="ti ti-heartbeat"></i></div><div><div class="ph-title">Sức Khỏe Hệ Thống</div><div class="ph-sub">Giám sát hiệu suất và tình trạng toàn bộ hạ tầng · Cập nhật mỗi 30 giây</div></div></div>
+    <div class="ph-right"><button class="btn btn-ghost btn-sm"><i class="ti ti-history"></i> 30 ngày qua</button><button class="btn btn-primary btn-sm"><i class="ti ti-download"></i> Xuất báo cáo</button></div>
+  </div>
+  <div class="kpi-grid kpi-4">
+    <div class="kpi-card kc-green"><div class="kpi-label">Uptime Tổng Thể</div><div class="kpi-val">99.1%</div><div class="kpi-sub">SLA target: 99.0% ✓</div></div>
+    <div class="kpi-card kc-blue"><div class="kpi-label">Độ Trễ Trung Bình</div><div class="kpi-val">18ms</div><div class="kpi-sub">Target: &lt;50ms ✓</div></div>
+    <div class="kpi-card kc-orange"><div class="kpi-label">Băng Thông Sử Dụng</div><div class="kpi-val">6.2 Gbps</div><div class="kpi-sub">62% / 10 Gbps</div></div>
+    <div class="kpi-card kc-yellow"><div class="kpi-label">Storage Used</div><div class="kpi-val">1.78 PB</div><div class="kpi-sub">74% / 2.4 PB</div></div>
+  </div>
+  <div class="hm-grid">
+    <div class="hm-card"><div class="hm-hd"><div class="hm-title" style="color:var(--fpt-orange)"><i class="ti ti-camera" style="color:var(--fpt-orange)"></i>Camera AI</div><div class="hm-score" style="color:var(--green)">98%</div></div><div class="hm-items"><div class="hm-item"><div class="hm-row"><span class="hm-name">Online Rate</span><span class="hm-val" style="color:var(--green)">98.5%</span></div><div class="hbar"><div class="hbar-fill hf-green" style="width:98.5%"></div></div></div><div class="hm-item"><div class="hm-row"><span class="hm-name">Avg CPU Load</span><span class="hm-val" style="color:var(--fpt-orange)">42%</span></div><div class="hbar"><div class="hbar-fill hf-orange" style="width:42%"></div></div></div><div class="hm-item"><div class="hm-row"><span class="hm-name">AI Engine</span><span class="hm-val" style="color:var(--fpt-orange)">68%</span></div><div class="hbar"><div class="hbar-fill hf-orange" style="width:68%"></div></div></div><div class="hm-item"><div class="hm-row"><span class="hm-name">Network Latency</span><span class="hm-val" style="color:var(--green)">12ms</span></div><div class="hbar"><div class="hbar-fill hf-green" style="width:24%"></div></div></div></div></div>
+    <div class="hm-card"><div class="hm-hd"><div class="hm-title" style="color:#FF8096"><i class="ti ti-flame" style="color:#FF8096"></i>PCCC</div><div class="hm-score" style="color:var(--yellow)">94%</div></div><div class="hm-items"><div class="hm-item"><div class="hm-row"><span class="hm-name">Sensor Active</span><span class="hm-val" style="color:var(--green)">96.3%</span></div><div class="hbar"><div class="hbar-fill hf-green" style="width:96.3%"></div></div></div><div class="hm-item"><div class="hm-row"><span class="hm-name">Response Time</span><span class="hm-val" style="color:var(--green)">&lt;45s avg</span></div><div class="hbar"><div class="hbar-fill hf-green" style="width:90%"></div></div></div><div class="hm-item"><div class="hm-row"><span class="hm-name">Báo Động Giả</span><span class="hm-val" style="color:var(--green)">2.1%</span></div><div class="hbar"><div class="hbar-fill hf-green" style="width:2.1%"></div></div></div><div class="hm-item"><div class="hm-row"><span class="hm-name">Pin Backup</span><span class="hm-val" style="color:var(--green)">100%</span></div><div class="hbar"><div class="hbar-fill hf-green" style="width:100%"></div></div></div></div></div>
+    <div class="hm-card"><div class="hm-hd"><div class="hm-title" style="color:#7DB8FF"><i class="ti ti-drone" style="color:#7DB8FF"></i>UAV Fleet</div><div class="hm-score" style="color:var(--yellow)">79%</div></div><div class="hm-items"><div class="hm-item"><div class="hm-row"><span class="hm-name">Sẵn Sàng</span><span class="hm-val" style="color:var(--yellow)">79% (19/24)</span></div><div class="hbar"><div class="hbar-fill hf-yellow" style="width:79%"></div></div></div><div class="hm-item"><div class="hm-row"><span class="hm-name">Avg Battery</span><span class="hm-val" style="color:var(--green)">86%</span></div><div class="hbar"><div class="hbar-fill hf-green" style="width:86%"></div></div></div><div class="hm-item"><div class="hm-row"><span class="hm-name">Flight Hours Today</span><span class="hm-val">14.5h</span></div><div class="hbar"><div class="hbar-fill hf-blue" style="width:60%"></div></div></div><div class="hm-item"><div class="hm-row"><span class="hm-name">GPS Accuracy</span><span class="hm-val" style="color:var(--green)">&lt;0.5m</span></div><div class="hbar"><div class="hbar-fill hf-green" style="width:95%"></div></div></div></div></div>
+    <div class="hm-card"><div class="hm-hd"><div class="hm-title" style="color:var(--cyan)"><i class="ti ti-server" style="color:var(--cyan)"></i>NVR / Servers</div><div class="hm-score" style="color:var(--green)">99%</div></div><div class="hm-items"><div class="hm-item"><div class="hm-row"><span class="hm-name">Server Online</span><span class="hm-val" style="color:var(--green)">100%</span></div><div class="hbar"><div class="hbar-fill hf-green" style="width:100%"></div></div></div><div class="hm-item"><div class="hm-row"><span class="hm-name">HDD Storage</span><span class="hm-val" style="color:var(--yellow)">74%</span></div><div class="hbar"><div class="hbar-fill hf-yellow" style="width:74%"></div></div></div><div class="hm-item"><div class="hm-row"><span class="hm-name">CPU Avg</span><span class="hm-val" style="color:var(--green)">31%</span></div><div class="hbar"><div class="hbar-fill hf-orange" style="width:31%"></div></div></div><div class="hm-item"><div class="hm-row"><span class="hm-name">Nhiệt Độ</span><span class="hm-val" style="color:var(--green)">48°C avg</span></div><div class="hbar"><div class="hbar-fill hf-orange" style="width:48%"></div></div></div></div></div>
+    <div class="hm-card"><div class="hm-hd"><div class="hm-title" style="color:var(--blue)"><i class="ti ti-network" style="color:var(--blue)"></i>Mạng & Kết Nối</div><div class="hm-score" style="color:var(--green)">97%</div></div><div class="hm-items"><div class="hm-item"><div class="hm-row"><span class="hm-name">Băng Thông</span><span class="hm-val" style="color:var(--green)">6.2/10 Gbps</span></div><div class="hbar"><div class="hbar-fill hf-blue" style="width:62%"></div></div></div><div class="hm-item"><div class="hm-row"><span class="hm-name">Packet Loss</span><span class="hm-val" style="color:var(--green)">0.02%</span></div><div class="hbar"><div class="hbar-fill hf-green" style="width:0.5%"></div></div></div><div class="hm-item"><div class="hm-row"><span class="hm-name">4G/5G Backhaul</span><span class="hm-val" style="color:var(--green)">98%</span></div><div class="hbar"><div class="hbar-fill hf-green" style="width:98%"></div></div></div><div class="hm-item"><div class="hm-row"><span class="hm-name">MPLS VPN</span><span class="hm-val" style="color:var(--green)">Ổn định</span></div><div class="hbar"><div class="hbar-fill hf-green" style="width:100%"></div></div></div></div></div>
+    <div class="hm-card"><div class="hm-hd"><div class="hm-title" style="color:var(--green)"><i class="ti ti-cloud" style="color:var(--green)"></i>Cloud & Storage</div><div class="hm-score" style="color:var(--yellow)">82%</div></div><div class="hm-items"><div class="hm-item"><div class="hm-row"><span class="hm-name">Cloud Sync</span><span class="hm-val" style="color:var(--green)">99.9% OK</span></div><div class="hbar"><div class="hbar-fill hf-green" style="width:99.9%"></div></div></div><div class="hm-item"><div class="hm-row"><span class="hm-name">Video Archive</span><span class="hm-val" style="color:var(--yellow)">1.78/2.4 PB</span></div><div class="hbar"><div class="hbar-fill hf-yellow" style="width:74%"></div></div></div><div class="hm-item"><div class="hm-row"><span class="hm-name">Retention</span><span class="hm-val">30 ngày</span></div><div class="hbar"><div class="hbar-fill hf-blue" style="width:100%"></div></div></div><div class="hm-item"><div class="hm-row"><span class="hm-name">Backup Status</span><span class="hm-val" style="color:var(--green)">Daily ✓</span></div><div class="hbar"><div class="hbar-fill hf-green" style="width:100%"></div></div></div></div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-hd"><div class="panel-title"><i class="ti ti-alert-triangle"></i>Thiết Bị Cần Chú Ý</div></div>
+    <table class="tbl"><thead><tr><th>Thiết Bị</th><th>Loại</th><th>Vấn Đề</th><th>Mức Độ</th><th>CPU</th><th>RAM</th><th>Nhiệt Độ</th><th>Hành Động</th></tr></thead><tbody>
+      <tr><td class="tbl-id" style="color:var(--yellow)">CAM-HCM-024</td><td>Thermal 4K</td><td>CPU/Nhiệt cao</td><td><span class="chip ch-warn">Cảnh báo</span></td><td style="color:var(--yellow)">87%</td><td style="color:var(--yellow)">91%</td><td style="color:var(--yellow)">72°C</td><td><button class="btn btn-ghost btn-sm" onclick="openCamDetail('cam3')">Xem chi tiết</button></td></tr>
+      <tr><td class="tbl-id" style="color:var(--red)">CAM-DN-007</td><td>IP 1080p</td><td>Mất kết nối</td><td><span class="chip ch-offline">Offline</span></td><td style="color:var(--red)">—</td><td style="color:var(--red)">—</td><td>—</td><td><button class="btn btn-ghost btn-sm" onclick="openCamDetail('cam4')">Điều tra</button></td></tr>
+      <tr><td class="tbl-id" style="color:var(--yellow)">NVR-HCM-02</td><td>NVR 64ch</td><td>HDD 89% đầy</td><td><span class="chip ch-warn">Cảnh báo</span></td><td>28%</td><td>45%</td><td style="color:var(--green)">55°C</td><td><button class="btn btn-ghost btn-sm">Dọn dẹp</button></td></tr>
+    </tbody></table>
+  </div>
+</div></div>
+
+<!-- ══ SỰ KIỆN ══ -->
+<div class="view" id="view-events">
+<div class="view-body">
+  <div class="ph">
+    <div class="ph-left"><div class="ph-icon phi-cyan"><i class="ti ti-bell-ringing"></i></div><div><div class="ph-title">Quản Lý Sự Kiện</div><div class="ph-sub">148 sự kiện hôm nay · 12 chưa xử lý · 3 nghiêm trọng đang mở</div></div></div>
+    <div class="ph-right"><button class="btn btn-ghost btn-sm"><i class="ti ti-filter"></i> Bộ lọc nâng cao</button><button class="btn btn-primary btn-sm"><i class="ti ti-download"></i> Xuất Excel</button></div>
+  </div>
+  <div class="kpi-grid kpi-5">
+    <div class="kpi-card kc-red"><div class="kpi-label">Nghiêm Trọng</div><div class="kpi-val">3</div><div class="kpi-sub">Cần xử lý ngay</div></div>
+    <div class="kpi-card kc-yellow"><div class="kpi-label">Cảnh Báo</div><div class="kpi-val">9</div><div class="kpi-sub">Đang theo dõi</div></div>
+    <div class="kpi-card kc-blue"><div class="kpi-label">Thông Tin</div><div class="kpi-val">136</div><div class="kpi-sub">Đã ghi nhận</div></div>
+    <div class="kpi-card kc-green"><div class="kpi-label">Đã Xử Lý</div><div class="kpi-val">136</div><div class="kpi-sub">91.9% tỉ lệ</div></div>
+    <div class="kpi-card kc-orange"><div class="kpi-label">Phản Hồi Avg</div><div class="kpi-val">48s</div><div class="kpi-sub">Target &lt;60s ✓</div></div>
+  </div>
+  <div class="filter-bar">
+    <input class="filter-input" placeholder="🔍 Tìm kiếm sự kiện...">
+    <select class="filter-select"><option>Tất cả loại</option><option>PCCC/Cháy</option><option>Camera AI</option><option>UAV</option><option>Hạ tầng</option></select>
+    <select class="filter-select"><option>Tất cả tỉnh</option><option>Hà Nội</option><option>TP.HCM</option><option>Đà Nẵng</option></select>
+    <button class="ftab active" onclick="setTab(this)">Tất cả (148)</button>
+    <button class="ftab" onclick="setTab(this)">Chưa xử lý (12)</button>
+    <button class="ftab" onclick="setTab(this)">Nghiêm trọng (3)</button>
+    <button class="ftab" onclick="setTab(this)">Hôm qua</button>
+  </div>
+  <div class="ev-stream">
+    <div class="ev-card ev-crit" onclick="openFireDetail()"><div class="ev-ico ei-red"><i class="ti ti-flame"></i></div><div class="ev-body"><div class="ev-title">🔥 PCCC-HCM-T12-A — Phát hiện cháy · Camera AI xác nhận</div><div class="ev-desc">Tầng 12 Tòa A, Q.1 TP.HCM · Khói 72%, CO 89ppm, Nhiệt 68°C · Sprinkler đã kích hoạt · Đã báo 114</div><div class="ev-tags"><span class="ev-tag">PCCC</span><span class="ev-tag">TP.HCM</span><span class="ev-tag">AI Confirmed</span><span class="ev-tag">Sprinkler Active</span></div></div><div class="ev-right"><div class="ev-time">14:29:41</div><div class="ev-cta">Xem chi tiết →</div></div></div>
+    <div class="ev-card ev-crit" onclick="openFireDetail2()"><div class="ev-ico ei-red"><i class="ti ti-flame"></i></div><div class="ev-body"><div class="ev-title">🔥 PCCC-HCM-G3-B — Khói + gas · Garage 3</div><div class="ev-desc">Garage 3 Khu B, Q.7 TP.HCM · Khói 58%, Gas phát hiện · Gas suppression kích hoạt</div><div class="ev-tags"><span class="ev-tag">PCCC</span><span class="ev-tag">Gas Leak</span><span class="ev-tag">TP.HCM</span></div></div><div class="ev-right"><div class="ev-time">14:31:12</div><div class="ev-cta">Xem chi tiết →</div></div></div>
+    <div class="ev-card ev-crit" onclick="openCamDetail('cam4')"><div class="ev-ico ei-red"><i class="ti ti-camera-off"></i></div><div class="ev-body"><div class="ev-title">📵 CAM-DN-007 — Mất kết nối đột ngột 1h23m</div><div class="ev-desc">Ngã tư Nguyễn Văn Linh, Đà Nẵng · IP 10.1.7.24 · Nguyên nhân nghi ngờ: Mất nguồn điện</div><div class="ev-tags"><span class="ev-tag">Camera</span><span class="ev-tag">Đà Nẵng</span><span class="ev-tag">Network</span></div></div><div class="ev-right"><div class="ev-time">13:08:22</div><div class="ev-cta">Phái kỹ thuật →</div></div></div>
+    <div class="ev-card ev-warn"><div class="ev-ico ei-yellow"><i class="ti ti-cpu"></i></div><div class="ev-body"><div class="ev-title">⚠ CAM-HCM-024 — Nhiệt độ CPU 72°C · RAM 91%</div><div class="ev-desc">Camera thermal 4K TP.HCM · AI load cao bất thường · Nguy cơ giảm FPS và treo thiết bị</div><div class="ev-tags"><span class="ev-tag">Camera</span><span class="ev-tag">Hardware</span><span class="ev-tag">TP.HCM</span></div></div><div class="ev-right"><div class="ev-time">14:15:07</div></div></div>
+    <div class="ev-card ev-info"><div class="ev-ico ei-blue"><i class="ti ti-user-scan"></i></div><div class="ev-body"><div class="ev-title">👤 CAM-HN-019 — AI phát hiện đột nhập khu hạn chế</div><div class="ev-desc">Khu vực B2 hạn chế, Hà Nội · 1 người · Nhận dạng khuôn mặt: Chưa rõ · Đã gửi alert bảo vệ</div><div class="ev-tags"><span class="ev-tag">AI Event</span><span class="ev-tag">Security</span><span class="ev-tag">Hà Nội</span></div></div><div class="ev-right"><div class="ev-time">14:31:55</div></div></div>
+    <div class="ev-card ev-action"><div class="ev-ico ei-orange"><i class="ti ti-drone"></i></div><div class="ev-body"><div class="ev-title">🚁 UAV-HCM-01 — Điều phái khẩn cấp hỗ trợ PCCC</div><div class="ev-desc">Từ Trạm HCM-01 tới Tòa A Q.1 · Thermal 4K · ETA 2 phút · Tìm kiếm nạn nhân</div><div class="ev-tags"><span class="ev-tag">UAV</span><span class="ev-tag">PCCC Support</span><span class="ev-tag">TP.HCM</span></div></div><div class="ev-right"><div class="ev-time">14:30:22</div></div></div>
+    <div class="ev-card ev-info"><div class="ev-ico ei-blue"><i class="ti ti-car"></i></div><div class="ev-body"><div class="ev-title">🚗 CAM-HN-089 — LPR phát hiện biển số danh sách đen</div><div class="ev-desc">Cầu Nhật Tân, Hà Nội · Biển số 51F-24xxx · Đã thông báo Cảnh sát 113</div><div class="ev-tags"><span class="ev-tag">LPR</span><span class="ev-tag">Security</span><span class="ev-tag">Hà Nội</span></div></div><div class="ev-right"><div class="ev-time">14:18:33</div></div></div>
+    <div class="ev-card ev-info"><div class="ev-ico ei-blue"><i class="ti ti-users"></i></div><div class="ev-body"><div class="ev-title">👥 CAM-HCM-056 — Crowd Analytics: Mật độ &gt;300 người</div><div class="ev-desc">Công viên Lê Văn Tám, HCM · 312 người, tăng 40% cùng giờ hôm qua · Không có bất thường</div><div class="ev-tags"><span class="ev-tag">Crowd Analytics</span><span class="ev-tag">TP.HCM</span></div></div><div class="ev-right"><div class="ev-time">14:05:00</div></div></div>
+  </div>
+</div></div>
+
+<!-- PLACEHOLDER VIEWS -->
+<div class="view" id="view-nvr"><div class="view-body"><div class="ph"><div class="ph-left"><div class="ph-icon phi-cyan"><i class="ti ti-server"></i></div><div><div class="ph-title">NVR / Server</div><div class="ph-sub">48 máy chủ · 1 cảnh báo dung lượng · 100% uptime</div></div></div></div><div class="kpi-grid kpi-4"><div class="kpi-card kc-green"><div class="kpi-label">Online</div><div class="kpi-val">48/48</div><div class="kpi-sub">100% uptime</div></div><div class="kpi-card kc-yellow"><div class="kpi-label">Avg HDD</div><div class="kpi-val">74%</div><div class="kpi-sub">1 máy &gt;80%</div></div><div class="kpi-card kc-orange"><div class="kpi-label">Tổng Dung Lượng</div><div class="kpi-val">2.4 PB</div><div class="kpi-sub">1.78 PB đã dùng</div></div><div class="kpi-card kc-blue"><div class="kpi-label">Băng thông</div><div class="kpi-val">6.2 Gbps</div><div class="kpi-sub">62% tải mạng</div></div></div><div class="panel"><div class="panel-hd"><div class="panel-title"><i class="ti ti-table"></i>Danh Sách NVR</div></div><table class="tbl"><thead><tr><th>ID</th><th>Vị trí</th><th>Channel</th><th>HDD</th><th>CPU</th><th>Nhiệt độ</th><th>Trạng thái</th></tr></thead><tbody><tr><td class="tbl-id">NVR-HN-01</td><td>Hà Nội DC-1</td><td>64ch / 48 active</td><td style="color:var(--green)">68%</td><td>22%</td><td>51°C</td><td><span class="chip ch-online">Online</span></td></tr><tr><td class="tbl-id">NVR-HN-02</td><td>Hà Nội DC-1</td><td>64ch / 52 active</td><td>72%</td><td>31%</td><td>53°C</td><td><span class="chip ch-online">Online</span></td></tr><tr><td class="tbl-id" style="color:var(--yellow)">NVR-HCM-02</td><td>HCM DC-1</td><td>64ch / 64 active</td><td style="color:var(--yellow)">89%</td><td style="color:var(--yellow)">76%</td><td style="color:var(--yellow)">67°C</td><td><span class="chip ch-warn">Cảnh báo</span></td></tr><tr><td class="tbl-id">NVR-DN-01</td><td>Đà Nẵng Hub</td><td>32ch / 25 active</td><td>61%</td><td>18%</td><td>48°C</td><td><span class="chip ch-online">Online</span></td></tr></tbody></table></div></div></div>
+<div class="view" id="view-map"><div class="view-body"><div class="ph"><div class="ph-left"><div class="ph-icon phi-blue"><i class="ti ti-map-2"></i></div><div><div class="ph-title">Bản Đồ Thiết Bị</div><div class="ph-sub">Xem vị trí và trạng thái 1,284 thiết bị trên toàn quốc</div></div></div></div><div class="map-widget"><div class="map-body" style="height:400px"><div class="map-grid"></div><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;z-index:1"><i class="ti ti-map-2" style="font-size:48px;color:var(--tx-4);opacity:.3"></i><div style="font-size:13px;color:var(--tx-3)">Bản đồ GIS tương tác — Tích hợp Google Maps / Mapbox</div></div><div class="map-pin mp-ok" style="left:42%;top:22%"><div class="mp-ring"></div><div class="mp-pulse"></div><div class="mp-label">Hà Nội (412)</div></div><div class="map-pin mp-warn" style="left:58%;top:52%"><div class="mp-ring"></div><div class="mp-pulse"></div><div class="mp-label">Đà Nẵng (156)</div></div><div class="map-pin mp-err" style="left:44%;top:78%"><div class="mp-ring"></div><div class="mp-pulse"></div><div class="mp-label">TP.HCM (489)</div></div><div class="map-pin mp-ok" style="left:38%;top:86%"><div class="mp-ring"></div><div class="mp-pulse"></div><div class="mp-label">Cần Thơ (74)</div></div></div></div></div></div>
+<div class="view" id="view-live"><div class="view-body"><div class="ph"><div class="ph-left"><div class="ph-icon phi-orange"><i class="ti ti-video"></i></div><div><div class="ph-title">Xem Trực Tiếp</div><div class="ph-sub">Live feed đa màn hình</div></div></div></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;"><div style="background:#040A14;border:1px solid var(--border);border-radius:var(--radius);height:170px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;position:relative;"><div style="position:absolute;top:7px;left:9px;font-size:9px;background:rgba(0,0,0,.7);color:var(--green);padding:2px 7px;border-radius:4px;font-weight:700;">● LIVE · CAM-HN-001</div><i class="ti ti-camera" style="font-size:32px;color:var(--tx-4);opacity:.3"></i><span style="font-size:10px;color:var(--tx-3)">Đang stream...</span></div><div style="background:#100403;border:1px solid rgba(240,69,88,.3);border-radius:var(--radius);height:170px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;position:relative;"><div style="position:absolute;top:7px;left:9px;font-size:9px;background:rgba(240,69,88,.8);color:#fff;padding:2px 7px;border-radius:4px;font-weight:700;">🔥 ALERT · PCCC-HCM-T12</div><i class="ti ti-flame" style="font-size:32px;color:var(--red);opacity:.4"></i><span style="font-size:10px;color:var(--red)">Khu vực sự cố</span></div><div style="background:#040A14;border:1px solid var(--border);border-radius:var(--radius);height:170px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;position:relative;"><div style="position:absolute;top:7px;left:9px;font-size:9px;background:rgba(61,142,245,.7);color:#fff;padding:2px 7px;border-radius:4px;font-weight:700;">📡 LIVE · UAV-HCM-01</div><i class="ti ti-drone" style="font-size:32px;color:var(--tx-4);opacity:.3"></i><span style="font-size:10px;color:var(--tx-3)">UAV Thermal Feed</span></div></div></div></div>
+<div class="view" id="view-history"><div class="view-body"><div class="ph"><div class="ph-left"><div class="ph-icon phi-blue"><i class="ti ti-history"></i></div><div><div class="ph-title">Lịch Sử Video</div><div class="ph-sub">Tra cứu và xuất video từ 30 ngày lưu trữ</div></div></div></div><div class="filter-bar"><input class="filter-input" placeholder="Tìm camera, địa điểm..."><input type="date" class="filter-select"><input type="time" class="filter-select"><button class="btn btn-primary btn-sm"><i class="ti ti-search"></i> Tìm kiếm</button></div><div class="panel"><div style="text-align:center;padding:60px;color:var(--tx-3)"><i class="ti ti-video" style="font-size:48px;opacity:.12"></i><div style="margin-top:12px;font-size:13px">Chọn camera và khoảng thời gian để tra cứu video</div></div></div></div></div>
+<div class="view" id="view-reports"><div class="view-body"><div class="ph"><div class="ph-left"><div class="ph-icon phi-green"><i class="ti ti-report-analytics"></i></div><div><div class="ph-title">Báo Cáo</div><div class="ph-sub">Báo cáo định kỳ và phân tích xu hướng</div></div></div><div class="ph-right"><button class="btn btn-primary btn-sm"><i class="ti ti-download"></i> Xuất PDF</button></div></div><div class="panel"><div style="text-align:center;padding:60px;color:var(--tx-3)"><i class="ti ti-report-analytics" style="font-size:48px;opacity:.12"></i><div style="margin-top:12px;font-size:13px">Module báo cáo: Tuần · Tháng · Quý · Năm</div></div></div></div></div>
+<div class="view" id="view-config"><div class="view-body"><div class="ph"><div class="ph-left"><div class="ph-icon phi-cyan"><i class="ti ti-settings"></i></div><div><div class="ph-title">Cấu Hình Hệ Thống</div><div class="ph-sub">Quản trị thiết bị, ngưỡng cảnh báo, phân quyền</div></div></div></div><div class="panel"><div style="text-align:center;padding:60px;color:var(--tx-3)"><i class="ti ti-settings" style="font-size:48px;opacity:.12"></i><div style="margin-top:12px;font-size:13px">Module cấu hình: Ngưỡng AI · Lịch UAV · Phân quyền RBAC</div></div></div></div></div>
+
+</div><!-- end #main -->
+</div><!-- end #shell -->
+
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title" id="modal-title">Chi Tiết</div>
+      <div class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i></div>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ── Clock ──
+function tick(){
+  const n=new Date();
+  const t=n.toLocaleTimeString('vi-VN');
+  const d=n.toLocaleDateString('vi-VN');
+  document.getElementById('clock').textContent=t+' · '+d;
+}
+tick(); setInterval(tick,1000);
+
+// ── Navigation ──
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const v=document.getElementById('view-'+id);
+  if(v){v.classList.add('active');v.querySelector('.view-body')&&(v.querySelector('.view-body').scrollTop=0);}
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if((n.getAttribute('onclick')||'').includes("'"+id+"'"))n.classList.add('active');
+  });
+}
+
+// ── Filter tab ──
+function setTab(el){
+  el.closest('.filter-bar').querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── Modal ──
+function openModal(title,html){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').innerHTML=html;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('show');}
+
+// ── Camera detail ──
+function openCamDetail(id){
+  const D={
+    cam1:{name:'CAM-HN-001',loc:'Hà Nội · Q. Hoàn Kiếm · Ngã tư Đinh Tiên Hoàng',type:'IP Camera 4K',ip:'10.0.1.101',status:'Online',sc:'color:var(--green)',cpu:'34%',ram:'61%',temp:'48°C',fps:'30fps',uptime:'12d 4h 22m',ai:'Face Recognition + Behavior Analysis',res:'3840×2160 @ 30fps',stor:'NVR-HN-01 · Slot 12',cc:'color:var(--green)',rc:'color:var(--green)',tc:'color:var(--green)'},
+    cam2:{name:'CAM-HN-012',loc:'Hà Nội · Q. Đống Đa',type:'Thermal Camera 4K',ip:'10.0.1.112',status:'Online',sc:'color:var(--green)',cpu:'45%',ram:'58%',temp:'52°C',fps:'25fps',uptime:'8d 12h',ai:'Fire & Smoke Detection',res:'3840×2160 Thermal',stor:'NVR-HN-01 · Slot 14',cc:'',rc:'',tc:''},
+    cam3:{name:'CAM-HCM-024',loc:'TP.HCM · Q.1 · Nguyễn Huệ',type:'Thermal Camera 4K',ip:'10.2.1.224',status:'⚠ Cảnh báo — CPU quá tải',sc:'color:var(--yellow)',cpu:'87%',ram:'91%',temp:'72°C',fps:'18fps (giảm)',uptime:'2d 6h',ai:'Fire Detect (Overloaded)',res:'3840×2160 Thermal',stor:'NVR-HCM-01 · Slot 8',cc:'color:var(--yellow)',rc:'color:var(--yellow)',tc:'color:var(--yellow)'},
+    cam4:{name:'CAM-DN-007',loc:'Đà Nẵng · Nguyễn Văn Linh',type:'IP Camera 1080p',ip:'10.1.7.24',status:'✕ Offline — 1h 23m',sc:'color:var(--red)',cpu:'—',ram:'—',temp:'—',fps:'—',uptime:'Offline kể từ 13:08:22',ai:'Không hoạt động',res:'1920×1080',stor:'NVR-DN-01 · Slot 3',cc:'color:var(--red)',rc:'color:var(--red)',tc:''},
+    cam5:{name:'CAM-HCM-056',loc:'HCM · Q.7 · Phú Mỹ Hưng',type:'Panoramic 360°',ip:'10.2.2.156',status:'Online',sc:'color:var(--green)',cpu:'41%',ram:'63%',temp:'50°C',fps:'30fps',uptime:'30d 2h',ai:'Crowd Analytics — 247 người hiện tại',res:'9600×2700 360°',stor:'NVR-HCM-02 · Slot 22',cc:'',rc:'',tc:''},
+    cam6:{name:'CAM-HN-089',loc:'Hà Nội · Cầu Nhật Tân',type:'IP PoE 4K',ip:'10.0.4.89',status:'Online',sc:'color:var(--green)',cpu:'38%',ram:'54%',temp:'46°C',fps:'30fps',uptime:'45d 18h',ai:'LPR — 1.247 biển số/ngày',res:'3840×2160 @ 30fps',stor:'NVR-HN-02 · Slot 7',cc:'',rc:'',tc:''},
+  };
+  const d=D[id]||D.cam1;
+  openModal('📷 Chi Tiết Camera — '+d.name,`
+    <div class="detail-grid">
+      <div class="detail-item"><div class="detail-label">Tên Thiết Bị</div><div class="detail-val">${d.name}</div></div>
+      <div class="detail-item"><div class="detail-label">Loại</div><div class="detail-val" style="font-size:11px">${d.type}</div></div>
+      <div class="detail-item" style="grid-column:1/-1"><div class="detail-label">Địa Điểm</div><div class="detail-val" style="font-size:12px">${d.loc}</div></div>
+      <div class="detail-item"><div class="detail-label">Địa Chỉ IP</div><div class="detail-val" style="font-size:12px;font-family:'JetBrains Mono',monospace">${d.ip}</div></div>
+      <div class="detail-item"><div class="detail-label">Trạng Thái</div><div class="detail-val" style="font-size:12px;${d.sc}">${d.status}</div></div>
+    </div>
+    <div class="modal-section-label">Hiệu Suất Thời Gian Thực</div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="detail-label">CPU</div><div class="detail-val" style="${d.cc}">${d.cpu}</div></div>
+      <div class="detail-item"><div class="detail-label">RAM</div><div class="detail-val" style="${d.rc}">${d.ram}</div></div>
+      <div class="detail-item"><div class="detail-label">Nhiệt Độ</div><div class="detail-val" style="${d.tc}">${d.temp}</div></div>
+      <div class="detail-item"><div class="detail-label">FPS</div><div class="detail-val">${d.fps}</div></div>
+      <div class="detail-item"><div class="detail-label">Uptime</div><div class="detail-val" style="font-size:11px">${d.uptime}</div></div>
+      <div class="detail-item"><div class="detail-label">Độ Phân Giải</div><div class="detail-val" style="font-size:10px">${d.res}</div></div>
+    </div>
+    <div class="modal-section-label">AI & Lưu Trữ</div>
+    <div class="detail-grid">
+      <div class="detail-item" style="grid-column:1/-1"><div class="detail-label">Chức Năng AI</div><div class="detail-val" style="font-size:12px;color:var(--fpt-orange)">${d.ai}</div></div>
+      <div class="detail-item" style="grid-column:1/-1"><div class="detail-label">NVR / Lưu Trữ</div><div class="detail-val" style="font-size:12px;font-family:'JetBrains Mono',monospace">${d.stor}</div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary"><i class="ti ti-video"></i> Xem Live</button>
+      <button class="btn btn-ghost"><i class="ti ti-history"></i> Lịch sử video</button>
+      <button class="btn btn-ghost"><i class="ti ti-settings"></i></button>
+    </div>
+  `);
+}
+
+// ── Fire detail 1 ──
+function openFireDetail(){
+  openModal('🔥 Cảnh Báo PCCC — PCCC-HCM-T12-A',`
+    <div style="background:rgba(240,69,88,.07);border:1px solid rgba(240,69,88,.35);border-left:3px solid var(--red);border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:12px;">
+      <i class="ti ti-flame" style="font-size:28px;color:var(--red)"></i>
+      <div><div style="font-size:13px;font-weight:800;color:#FF8096">CẢNH BÁO NGHIÊM TRỌNG</div><div style="font-size:11px;color:var(--tx-3);margin-top:2px;">Tầng 12, Tòa A, TP.HCM · Kích hoạt 14:29:41 · Camera AI xác nhận lửa thực</div></div>
+    </div>
+    <div class="modal-section-label">Thông Số Cảm Biến</div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="detail-label">Mức Khói</div><div class="detail-val" style="color:var(--red)">72%</div><div class="detail-sub">Ngưỡng nguy hiểm: &gt;35%</div></div>
+      <div class="detail-item"><div class="detail-label">Nhiệt Độ</div><div class="detail-val" style="color:var(--red)">68°C</div><div class="detail-sub">Bình thường: &lt;40°C</div></div>
+      <div class="detail-item"><div class="detail-label">CO (ppm)</div><div class="detail-val" style="color:var(--red)">89 ppm</div><div class="detail-sub">Nguy hiểm: &gt;50ppm</div></div>
+      <div class="detail-item"><div class="detail-label">Camera AI</div><div class="detail-val" style="color:var(--red)">✓ Có lửa thực</div><div class="detail-sub">CAM-HCM-T12 · 14:30:05</div></div>
+      <div class="detail-item"><div class="detail-label">Sprinkler</div><div class="detail-val" style="color:var(--green)">✓ Đã kích hoạt</div><div class="detail-sub">14:30:15</div></div>
+      <div class="detail-item"><div class="detail-label">Báo 114</div><div class="detail-val" style="color:var(--green)">✓ Đã gửi</div><div class="detail-sub">PCCC TP.HCM xác nhận</div></div>
+    </div>
+    <div class="modal-section-label">Timeline Phản Hồi</div>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;font-size:11px;">
+      ${[['14:29:41','var(--red)','Cảm biến khói kích hoạt — Mức 72%'],['14:30:05','var(--red)','Camera AI xác nhận lửa thực tại góc B'],['14:30:11','var(--yellow)','Còi báo cháy tầng 10-14 kích hoạt'],['14:30:15','var(--yellow)','Sprinkler T12 hoạt động'],['14:30:18','var(--blue)','Thông báo gửi 114 — Cảnh sát PCCC nhận'],['14:32:07','var(--yellow)','Đang xử lý — Chờ đội PCCC hiện trường']].map(([t,c,s])=>`<div style="display:flex;gap:9px;align-items:center;"><span style="font-family:'JetBrains Mono',monospace;color:var(--tx-3);flex-shrink:0;font-size:10px">${t}</span><span style="width:7px;height:7px;border-radius:50%;background:${c};flex-shrink:0"></span><span style="color:var(--tx-2)">${s}</span></div>`).join('')}
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger"><i class="ti ti-phone"></i> Gọi 114</button>
+      <button class="btn btn-ghost" onclick="closeModal();showView('camera')"><i class="ti ti-video"></i> Xem Camera</button>
+      <button class="btn btn-ghost" onclick="closeModal();showView('uav')"><i class="ti ti-drone"></i> Điều UAV</button>
+    </div>
+  `);
+}
+
+// ── Fire detail 2 ──
+function openFireDetail2(){
+  openModal('🔥 Cảnh Báo PCCC — PCCC-HCM-G3-B',`
+    <div style="background:rgba(240,69,88,.07);border:1px solid rgba(240,69,88,.35);border-left:3px solid var(--red);border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:12px;">
+      <i class="ti ti-flame" style="font-size:28px;color:var(--red)"></i>
+      <div><div style="font-size:13px;font-weight:800;color:#FF8096">CẢNH BÁO NGHIÊM TRỌNG</div><div style="font-size:11px;color:var(--tx-3);margin-top:2px;">Garage 3, Khu B, Q.7 TP.HCM · Kích hoạt 14:31:12 · Gas phát hiện</div></div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="detail-label">Mức Khói</div><div class="detail-val" style="color:var(--red)">58%</div><div class="detail-sub">Ngưỡng: &gt;35%</div></div>
+      <div class="detail-item"><div class="detail-label">Nhiệt Độ</div><div class="detail-val" style="color:var(--red)">61°C</div><div class="detail-sub">Bình thường: &lt;40°C</div></div>
+      <div class="detail-item"><div class="detail-label">CO (ppm)</div><div class="detail-val" style="color:var(--yellow)">34 ppm</div><div class="detail-sub">Cảnh báo: &gt;25ppm</div></div>
+      <div class="detail-item"><div class="detail-label">Gas (LPG)</div><div class="detail-val" style="color:var(--red)">Phát hiện</div><div class="detail-sub">Ngưỡng 15% LEL</div></div>
+      <div class="detail-item"><div class="detail-label">Gas Suppression</div><div class="detail-val" style="color:var(--green)">✓ Kích hoạt</div><div class="detail-sub">14:31:40</div></div>
+      <div class="detail-item"><div class="detail-label">Sơ tán</div><div class="detail-val" style="color:var(--yellow)">Đang tiến hành</div><div class="detail-sub">B1, B2, Garage</div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger"><i class="ti ti-phone"></i> Gọi 114</button>
+      <button class="btn btn-ghost"><i class="ti ti-video"></i> Xem Camera</button>
+      <button class="btn btn-ghost"><i class="ti ti-check"></i> Đánh dấu xử lý</button>
+    </div>
+  `);
+}
+
+// ── UAV detail ──
+function openUAVDetail(id){
+  const D={
+    uav1:{name:'UAV-HCM-01',type:'DJI M300 Hexacopter',loc:'Đang bay tới Tòa A Q.1 HCM',mission:'Hỗ trợ PCCC khẩn cấp',alt:'85m',spd:'18 m/s',bat:'78%',bc:'color:var(--green)',eta:'~2 phút tới hiện trường',cam:'4K RGB + Thermal FLIR',sig:'4G LTE -65dBm',coord:'10.7769°N 106.7009°E'},
+    uav2:{name:'UAV-DN-02',type:'Hexacopter Custom',loc:'Đường ven biển Đà Nẵng · Route B-7',mission:'Tuần tra định kỳ',alt:'120m',spd:'12 m/s',bat:'82%',bc:'color:var(--green)',eta:'41 phút còn lại',cam:'4K RGB + Thermal',sig:'4G LTE -72dBm',coord:'16.0544°N 108.2022°E'},
+    uav3:{name:'UAV-HN-03',type:'Fixed Wing VTOL',loc:'Đê sông Hồng, Hà Nội',mission:'Kiểm tra hạ tầng đê điều',alt:'200m',spd:'65 km/h',bat:'91%',bc:'color:var(--green)',eta:'82 phút còn lại',cam:'4K RGB + LiDAR',sig:'5G -58dBm',coord:'21.0285°N 105.8542°E'},
+    uav4:{name:'UAV-HN-05',type:'Hexacopter',loc:'Trạm sạc HN-02',mission:'Đang sạc pin',alt:'Mặt đất',spd:'—',bat:'45%',bc:'color:var(--yellow)',eta:'~28 phút đến đầy',cam:'4K RGB',sig:'WiFi',coord:'21.0245°N 105.8412°E'},
+    uav5:{name:'UAV-HCM-07',type:'Hexacopter',loc:'Trạm HCM-01',mission:'Chờ — Bay lúc 15:00',alt:'Mặt đất',spd:'—',bat:'100%',bc:'color:var(--green)',eta:'—',cam:'4K + Thermal',sig:'WiFi',coord:'10.7769°N 106.7009°E'},
+    uav6:{name:'UAV-DN-04',type:'Hexacopter',loc:'Xưởng bảo trì Đà Nẵng',mission:'Kiểm định định kỳ',alt:'Mặt đất',spd:'—',bat:'100%',bc:'color:var(--tx-3)',eta:'Xong ~18:00',cam:'4K RGB',sig:'—',coord:'16.0544°N 108.2022°E'},
+  };
+  const d=D[id]||D.uav2;
+  openModal('🚁 Chi Tiết UAV — '+d.name,`
+    <div class="detail-grid">
+      <div class="detail-item"><div class="detail-label">Tên UAV</div><div class="detail-val">${d.name}</div></div>
+      <div class="detail-item"><div class="detail-label">Loại Thiết Bị</div><div class="detail-val" style="font-size:11px">${d.type}</div></div>
+      <div class="detail-item" style="grid-column:1/-1"><div class="detail-label">Vị Trí / Nhiệm Vụ</div><div class="detail-val" style="font-size:11px">${d.loc}</div><div class="detail-sub">${d.mission}</div></div>
+    </div>
+    <div class="modal-section-label">Thông Số Bay</div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="detail-label">Độ Cao</div><div class="detail-val">${d.alt}</div></div>
+      <div class="detail-item"><div class="detail-label">Tốc Độ</div><div class="detail-val">${d.spd}</div></div>
+      <div class="detail-item"><div class="detail-label">Pin</div><div class="detail-val" style="${d.bc}">${d.bat}</div></div>
+      <div class="detail-item"><div class="detail-label">ETA / Thời Gian</div><div class="detail-val" style="font-size:11px">${d.eta}</div></div>
+      <div class="detail-item"><div class="detail-label">Camera / Cảm Biến</div><div class="detail-val" style="font-size:11px;color:var(--blue)">${d.cam}</div></div>
+      <div class="detail-item"><div class="detail-label">Tín Hiệu</div><div class="detail-val" style="font-size:11px;color:var(--green)">${d.sig}</div></div>
+      <div class="detail-item" style="grid-column:1/-1"><div class="detail-label">Tọa Độ GPS</div><div class="detail-val" style="font-size:12px;font-family:'JetBrains Mono',monospace">${d.coord}</div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary"><i class="ti ti-video"></i> Xem Live Feed</button>
+      <button class="btn btn-ghost"><i class="ti ti-send"></i> Giao nhiệm vụ</button>
+      <button class="btn btn-ghost"><i class="ti ti-home"></i> Về trạm</button>
+    </div>
+  `);
+}
+
+// ── Notifications ──
+function showNotif(){
+  openModal('🔔 Thông Báo Hệ Thống',`
+    <div class="ev-stream">
+      <div class="ev-card ev-crit" onclick="closeModal();openFireDetail()"><div class="ev-ico ei-red"><i class="ti ti-flame"></i></div><div class="ev-body"><div class="ev-title">PCCC-HCM-T12-A — Cháy tầng 12</div><div class="ev-desc">14:29:41 · Nghiêm trọng · Cần xử lý ngay</div></div><div class="ev-right"><div class="ev-cta">Xem →</div></div></div>
+      <div class="ev-card ev-crit" onclick="closeModal();openCamDetail('cam4')"><div class="ev-ico ei-red"><i class="ti ti-camera-off"></i></div><div class="ev-body"><div class="ev-title">CAM-DN-007 — Offline 1h23m</div><div class="ev-desc">13:08:22 · Đà Nẵng · Điều tra nguyên nhân</div></div><div class="ev-right"><div class="ev-cta">Xem →</div></div></div>
+      <div class="ev-card ev-warn"><div class="ev-ico ei-yellow"><i class="ti ti-database"></i></div><div class="ev-body"><div class="ev-title">NVR-HCM-02 — HDD 89%</div><div class="ev-desc">Cần dọn dẹp dữ liệu hoặc mở rộng dung lượng</div></div></div>
+    </div>
+    <div style="text-align:center;margin-top:12px;"><button class="btn btn-ghost btn-sm" onclick="closeModal();showView('events')"><i class="ti ti-bell-ringing"></i> Xem tất cả sự kiện</button></div>
+  `);
+}
+</script>
+</body>
+</html>
